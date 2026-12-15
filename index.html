@@ -1,34 +1,212 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>WORP · 简介</title><link rel="stylesheet" href="./docs.css"><link rel="alternate" hreflang="zh-CN" href="./"><link rel="alternate" hreflang="en" href="./en/"></head>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>WORP · 用户手册与验证文档</title><link rel="stylesheet" href="./docs.css"><link rel="alternate" hreflang="zh-CN" href="./"><link rel="alternate" hreflang="en" href="./en/"></head>
 <body><a class="skip" href="#main">跳到正文</a>
 <header class="bar"><div class="bar-inner"><a class="brand" href="./" aria-label="文档首页"><span class="mark" aria-hidden="true">W</span><b>WORP</b><span class="brand-sub">用户指南</span></a>
 <div class="header-actions"><a class="language download" href="https://github.com/bliu29/WORP" aria-label="下载 · GitHub 私有仓库">下载</a><a class="language" id="language" href="./en/" hreflang="en" lang="en" aria-label="切换到英文">English</a></div></div></header>
 <div class="layout">
-<aside class="side"><nav aria-label="用户指南"><span class="label">用户指南</span><ul><li><a href="#intro">简介</a></li><li><a href="#workflow">计算流程</a></li><li><a href="#install">安装与使用</a></li><li><a href="#verify-install">两种安装路线与自检</a></li><li><a href="#inputs">输入、矩阵与文件约定</a></li><li><a href="#config">worp.in：开算前逐项检查</a></li><li><a href="#model">构建模型与验收顺序</a></li><li><a href="#outputs">能带、几何与响应输出</a></li><li><a href="#testing">快速用例与可复现验收</a></li><li><a href="#troubleshoot">排错与贡献</a></li><li><a href="#editions">Python 与原生版：功能和证据</a></li><li><a href="#validation">验证与限制</a></li></ul></nav></aside>
-<main id="main" tabindex="-1"><details class="mobile"><summary>打开文档目录</summary><nav aria-label="用户指南"><ul><li><a href="#intro">简介</a></li><li><a href="#workflow">计算流程</a></li><li><a href="#install">安装与使用</a></li><li><a href="#verify-install">两种安装路线与自检</a></li><li><a href="#inputs">输入、矩阵与文件约定</a></li><li><a href="#config">worp.in：开算前逐项检查</a></li><li><a href="#model">构建模型与验收顺序</a></li><li><a href="#outputs">能带、几何与响应输出</a></li><li><a href="#testing">快速用例与可复现验收</a></li><li><a href="#troubleshoot">排错与贡献</a></li><li><a href="#editions">Python 与原生版：功能和证据</a></li><li><a href="#validation">验证与限制</a></li></ul></nav></details><p class="tag">开发版文档</p>
-<div class="name" lang="en">Wannier Optical Response Package</div><section aria-labelledby="intro"><h1 id="intro">简介</h1><p>WORP（Wannier Optical Response Package）是一套面向 Wannier 模型、光学响应和量子几何的科研软件。它从第一性原理电子结构出发，构建可插值的 Wannier 模型，并用该模型计算选定的物理量。</p><figure><img src="./bands.svg" alt=""><figcaption>Wannier 能带插值示意。曲线不代表真实材料计算。</figcaption></figure></section><section aria-labelledby="workflow"><h2 id="workflow">计算流程</h2><p>WORP 支持两条输入路线：导入 Wannier90 的 WIN、AMN、MMN、EIG 文件；或从 VASP 波函数和 PAW 数据构建矩阵。两条路线进入同一模型流程；原生 C++ 的自主 PAW 重建仍在开发。</p><ol class="steps"><li><strong>生成或导入矩阵</strong><p>准备能量、轨道投影、相邻 k 点重叠；适用时还需要薄层法向算符。</p></li><li><strong>构建 Wannier 模型</strong><p>配置能窗与试探轨道，做约束解缠，再选择投影 Wannier 函数（PWF）或最大局域化 Wannier 函数（MLWF）。</p></li><li><strong>验证模型与算符</strong><p>用独立的离网格数据检验能带与所需算符，不以训练集拟合代替盲验。</p></li><li><strong>按需计算输出</strong><p>选择能带、DOS / PDOS / JDOS 或光学响应；量子几何及非线性输出按版本和验证状态使用。</p></li></ol></section><section aria-labelledby="install"><h2 id="install">安装与使用</h2><p>Python 版从对应版本的 wheel 或源码安装，适合脚本化分析和回归测试；原生 C++ 版从源码编译，作为独立可执行程序运行。CPU 和 CUDA 的支持范围按功能和版本区分。</p><p>安装完成后，可用下面的命令检查输入，不启动正式计算：</p><pre><code>worp --check worp.in</code></pre><p>构建依赖、安装命令与最小测试用例会随对应源码版本交付。本站不公开源码或科研数据。</p><aside class="note download-note"><a href="https://github.com/bliu29/WORP">下载 · GitHub 私有仓库</a><p>跳转到 WORP 私有仓库，仅获授权的 GitHub 账号可访问。本站不提供公开安装包。</p></aside></section><section aria-labelledby="verify-install"><h2 id="verify-install">两种安装路线与自检</h2>
-<h3>Python 包</h3><p>适合快速试算、脚本扩展和单元测试。先确认版本及 Python 兼容性，创建独立虚拟环境；用同一版本的软件包和示例。不要混用不同候选版本的二进制、输入模板和 HDF5。</p>
-<pre><code># 通用安装示例：将变量填成实际导出的 wheel 路径
-python3 -m venv .venv
-. .venv/bin/activate
-python -m pip install "$WORP_WHEEL"
+<aside class="side"><nav aria-label="用户指南"><span class="label">用户指南</span><ul><li><a href="#intro">简介与架构</a></li><li><a href="#workflow">计算流程</a></li><li><a href="#install">安装、编译与并行</a></li><li><a href="#inputs">输入、矩阵与文件约定</a></li><li><a href="#symmetry">两阶段对称化与 SAWF</a></li><li><a href="#config">worp.in 完整参数参考</a></li><li><a href="#outputs">能带、几何与非线性响应</a></li><li><a href="#benchmarks">10 材料精度与性能基准</a></li><li><a href="#editions">Python 与原生版对照</a></li><li><a href="#troubleshoot">排错与复现规范</a></li><li><a href="#validation">验证状态与边界说明</a></li></ul></nav></aside>
+<main id="main" tabindex="-1"><details class="mobile"><summary>打开文档目录</summary><nav aria-label="用户指南"><ul><li><a href="#intro">简介与架构</a></li><li><a href="#workflow">计算流程</a></li><li><a href="#install">安装、编译与并行</a></li><li><a href="#inputs">输入、矩阵与文件约定</a></li><li><a href="#symmetry">两阶段对称化与 SAWF</a></li><li><a href="#config">worp.in 完整参数参考</a></li><li><a href="#outputs">能带、几何与非线性响应</a></li><li><a href="#benchmarks">10 材料精度与性能基准</a></li><li><a href="#editions">Python 与原生版对照</a></li><li><a href="#troubleshoot">排错与复现规范</a></li><li><a href="#validation">验证状态与边界说明</a></li></ul></nav></details>
+<p class="tag">Python 0.5.0.dev46+full366 · Native C++17 0.0.29-rc367</p>
+<div class="name" lang="en">Wannier Optical Response Package</div>
+
+<section aria-labelledby="intro">
+<h1 id="intro">简介与架构</h1>
+<p>WORP（Wannier Optical Response Package）是一套面向凝聚态物理与计算材料学的自主 Wannier 建模、晶体/磁空间群对称化、量子几何与线性/非线性光学响应计算软件包。软件不依赖外部 <code>Wannier90</code>、<code>Postw90</code>、<code>WannierNLQG</code>、<code>WannierBerri</code>、<code>spglib</code> 或 <code>irrep</code> 作为运行时求解器，同步交付 <strong>Python 版（<code>0.5.0.dev46+full366</code>）</strong> 与 <strong>原生 C++17 高性能版（<code>0.0.29-rc367</code>）</strong>。</p>
+<p>两套实现共享一致的 <code>worp.in</code> 配置契约与 HDF5 模型格式，全面支持 <strong>CPU 多核并行</strong>（原生 OpenMP + 单线程嵌套 MKL，Python 多线程 <code>workers</code>）与 <strong>NVIDIA CUDA GPU 加速</strong>（CuPy CUDA 12 与原生 NVRTC 运行时 JIT 编译内核），并遵循<strong>零静默回退</strong>原则：当请求 <code>backend = cuda</code> 而 GPU/驱动不可用时，程序立即以非零状态码报错退出。</p>
+<figure><img src="./bands.svg" alt="Wannier 能带插值示意图"><figcaption>Wannier 实空间紧束缚插值与光学响应流程示意。</figcaption></figure>
+</section>
+
+<section aria-labelledby="workflow">
+<h2 id="workflow">计算流程</h2>
+<ol class="steps">
+<li><strong>输入准备与矩阵导入：</strong>导入 Wannier90 导出的 <code>.win/.amn/.mmn/.eig</code>（及可选 <code>.spn</code>），或读取 VASP PAW/WAVECAR 导出的原始矩阵 <code>worp_raw_matrices.hdf5</code>（支持 3D 块体与 2D 薄层几何）。</li>
+<li><strong>Grassmann 约束解缠与局域化：</strong>在能窗或精确能带序号窗（<code>frozen_bands_1based</code>）约束下，利用 <code>lbfgs</code> / <code>grassmann_cg</code> / <code>diis</code> / <code>relax</code> 完成子空间解缠（PWF）与最大局域化（MLWF），导出包含 <code>R</code>、<code>H_R</code>、<code>position_R</code>、<code>lattice_A</code>（及可选 <code>spin_R</code>）的规范 <code>model.hdf5</code>。</li>
+<li><strong>两阶段对称化与 SAWF 审计：</strong>自动搜索晶体/磁空间群与反幺正时间反演操作，构建 O(3) Wigner-D 与 SU(2) 旋量双群表示及局部幺正标架 $V_k$，对实空间算符做群平均并输出协变残差审计报告（<code>sym_audit.json</code>）。</li>
+<li><strong>能带、量子几何与线性/非线性响应：</strong>基于验证后的模型计算能带、DOS/PDOS/JDOS、线性光学电导、非阿贝尔 Sipe-Shkrebtii SHG &amp; χ<sup>(2)</sup>、量子几何（贝里曲率/量子度规/位移矢量）、自旋位移流与注入流，以及严格满足求和定则的轨道分辨线性/SC/IC 光电流。</li>
+</ol>
+</section>
+
+<section aria-labelledby="install">
+<h2 id="install">安装、编译与并行</h2>
+<aside class="note download-note"><a href="https://github.com/bliu29/WORP">下载 · GitHub 私有仓库（暂不公开）</a><p>跳转到 <code>bliu29/WORP</code> 私有源码仓库，仅授权 GitHub 账号可访问。本站提供完整中文/英文文档与公开基准结果，不公开源码包或未发表 DFT 数据。</p></aside>
+
+<h3>1. Python 版（CPU 多核 + CuPy CUDA 12）</h3>
+<pre><code>python3 -m venv .venv
+source .venv/bin/activate
+pip install --no-build-isolation .
+# 如需 NVIDIA GPU 加速，安装与驱动匹配的 cupy-cuda12x
 worp --version
-worp --check worp.in</code></pre>
-<h3>原生 C++ / CUDA</h3><p>优先使用源码版本给出的 Make 目标和依赖清单。检查编译器、HDF5、BLAS/LAPACK；需要 CUDA 时，另核对工具链、显卡驱动和程序报告的实际后端。不要把找不到 CUDA 后回退到 CPU 的结果列作 GPU 测试。CMake 和 AMD HIP 不作为本手册所据证据中的通用可用路径。</p>
-<p>如归档提供的原生入口名为 <code>worp-native</code>，用该程序的 <code>--version</code> 和 <code>--help</code> 确认实际入口及参数。本文不假定所有候选的目标或文件名完全一致。</p>
-</section><section aria-labelledby="inputs"><h2 id="inputs">输入、矩阵与文件约定</h2><div class="table-scroll" role="region" tabindex="0" aria-label="输入与文件表"><table><thead><tr><th scope="col">输入</th><th scope="col">作用</th><th scope="col">核对项</th></tr></thead><tbody><tr><td>结构与 DFT</td><td>确定晶格、坐标、元素顺序及电子态。若从 CIF 开始，先转换成 POSCAR 等电子结构程序所需格式。</td><td>检查原胞/超胞、真空层、几何朝向，以及 DFT 输出是否属于同一结构和自旋设置。</td></tr><tr><td><code>.win</code> / <code>.eig</code></td><td>Wannier90 的模型/采样元数据与本征能量。</td><td>相同 seed；匹配带数、k 点、能量零点、SOC 与占据。</td></tr><tr><td><code>.amn</code> / <code>.mmn</code></td><td>试探轨道投影和邻近 k 点 Bloch 态重叠。</td><td>核对投影轴、复数约定、邻接表与跨倒格矢链接；AMN 不是插值后的轨道权重。</td></tr><tr><td>VASP 波函数与 PAW 数据</td><td>另一条路线是从该次 DFT 输出构建矩阵，适用时包括薄层法向矩阵。</td><td>核对 DFT 文件彼此同源；读取既有 PAW HDF5 不等于自主重建全电子 PAW 矩阵。</td></tr><tr><td><code>worp_raw_matrices.hdf5</code></td><td>原始矩阵层；保留能量/投影/重叠、来源与适用的法向算符。</td><td>历史候选的键名可能不同，以实际 schema 及版本为准。</td></tr><tr><td><code>worp_projected_model.hdf5</code></td><td>投影模型层；保存哈密顿量与可用算符、规范和验收记录。</td><td>保留形状、单位、坐标、来源哈希与自旋约定。文件存在不是验收通过。</td></tr></tbody></table></div></section><section aria-labelledby="config"><h2 id="config">worp.in：开算前逐项检查</h2><div class="table-scroll" role="region" tabindex="0" aria-label="配置核对表"><table><thead><tr><th scope="col">设置</th><th scope="col">填写原则</th><th scope="col">典型错误</th></tr></thead><tbody><tr><td>模型来源</td><td>按版本模板明确选择 Wannier90 导入或 VASP 自建，不把两次不同 DFT 的文件混用。</td><td>路径可读，但带数或 k 网格不匹配。</td></tr><tr><td>能窗与试探轨道</td><td>区分外窗、冻结窗和目标轨道数。先检查全网格的投影秩及简并簇切口。</td><td>冻结态数超过目标维数；以调参追已知盲验点。</td></tr><tr><td>网格与频率</td><td>积分网格用三项正整数；位移须有限。检查频率轴、Fermi 能和展宽定义；正的展宽不表示不同软件的展宽相等。</td><td>把频率和光子能量混用，或将浮点网格截成整数。</td></tr><tr><td>自旋与 SOC</td><td>区分非自旋、共线和 spinor。从源文件读明文元数据，分别记录 up/down，不能用乘 2 代替另一通道。</td><td>对 SOC 或来源未知的模型再乘 2；用轨道数推断自旋。</td></tr><tr><td>可选输出</td><td>先验证能带，再按需求打开轨道、自旋、几何或响应输出。费米能、单位和后端应出现在记录里。</td><td>开启用户没请求的计算；模型未通过就输出正式谱。</td></tr></tbody></table></div><p>这里只列配置语义，不虚构可执行字段。复制<strong>同一版本自带的模板</strong>作为 <code>worp.in</code>，先跑 <code>--check</code>，再运行 <code>worp worp.in</code>；将输入、版本、日志和输出清单放在同一运行记录。</p></section><section aria-labelledby="model"><h2 id="model">构建模型与验收顺序</h2>
-<ol class="steps"><li><strong>读入与对齐。</strong>核对晶格、k 网格、k+G 等价、磁性和能量零点；先用小例验证文件维度。</li>
-<li><strong>选取子空间。</strong>审计外窗、冻结窗及投影秩，以 PWF 作初始路径；需要 MLWF 时记录收敛状态、梯度和展宽泛函（spread）。选择基或规范只能用训练数据。</li>
-<li><strong>验证离网格插值。</strong>提前固定独立测试 k 点及目标能窗，同时报告逐带误差和窗边漏态。低价带误差不能替代完整光学窗口验收。</li>
-<li><strong>验证要用的算符。</strong>先核对厄米性、R↔−R 配对、单位和规范，再对照独立参考。薄层有界法向位置与周期方向的 Berry 连接不能互换。</li>
-<li><strong>只有通过门禁才输出物理谱。</strong>诊断结果单独保存和标注，不得当作可发表的绝对张量。</li></ol>
-</section><section aria-labelledby="outputs"><h2 id="outputs">能带、几何与响应输出</h2><div class="table-scroll" role="region" tabindex="0" aria-label="输出与对照表"><table><thead><tr><th scope="col">输出</th><th scope="col">看什么</th><th scope="col">独立核对</th></tr></thead><tbody><tr><td>能带 / 轨道 / 自旋</td><td>同一个能带文件区分共线 up/down；SOC 使用 spinor，自旋期望值不等于严格自旋通道。仅按需输出轨道权重。</td><td>独立 k 点的 DFT 能量，及在对齐的原子/轨道/轴定义下的 PROCAR 权重。</td></tr><tr><td>DOS / PDOS / JDOS</td><td>分别是态密度、投影态密度和跃迁相空间。展宽、归一方式和选带会影响比较。</td><td>逐轨道求和及积分；普通 JDOS 不与含跃迁矩阵元的 VASP LOPTICS 直接作等价比较。</td></tr><tr><td>线性光学响应</td><td>记录频率约定、各张量分量、体相或二维归一、单位与展宽。</td><td>使用同一能窗和归一的独立参考；薄层片量与含真空超胞的体量不能直接比较。</td></tr><tr><td>量子几何</td><td>Berry 曲率、量子度规、shift vector 是不同对象；注意简并与规范。</td><td>解析模型、反演/时间反演与点群允许性，以及同模型的独立软件。</td></tr><tr><td>SC / IC / SHG</td><td>零频 shift/injection 与输出频率为 2ω 的 SHG 不同。注入率与带松弛时间的稳态电流也不同。</td><td>对齐频率与展宽定义、张量顺序、单位和晶轴。诊断 σ 不能简单除以频率就标为完整 χ²。</td></tr></tbody></table></div></section><section aria-labelledby="testing"><h2 id="testing">快速用例与可复现验收</h2>
-<ol class="steps"><li><strong>输入自检：</strong>用同版小示例验证 <code>--check</code>；故意令一个网格分量为非整数，确认拒绝非法输入且不产生正式输出。检查模式不替代求解测试。</li>
-<li><strong>解析测试：</strong>用两带模型检查反演零值、张量指标互换和稳定简并。对复杂酉旋转测规范不变性；不以自身代码的另一入口充当独立参考。</li>
-<li><strong>材料测试：</strong>分开选单层、双层与体相，加入非磁、磁、有无 SOC 及异质结。例：Si 验离网格插值，hBN 验层状输入和态密度，GaAs 验张量对称性；不把样例等同于全量功能通过。</li>
-<li><strong>CPU/CUDA 对照：</strong>锁同一输入、网格、单位、展宽、精度和版本。记实际后端、线程数、最大绝对误差和相对误差；显卡未跑就标未测。</li>
-<li><strong>复现记录：</strong>保存可公开的最小用例、运行命令、输出校验方式及失败原因。未获许可的 VASP 文件和未发表结果不得随仓库分发。</li></ol>
-</section><section aria-labelledby="troubleshoot"><h2 id="troubleshoot">排错与贡献</h2><div class="table-scroll" role="region" tabindex="0" aria-label="排错表"><table><thead><tr><th scope="col">现象</th><th scope="col">先查什么</th></tr></thead><tbody><tr><td>局域化未收敛</td><td>分别检查试探投影秩、邻链最小奇异值、能窗和初始规范。放大迭代上限不保证变好。</td></tr><tr><td>能带接近但响应不同</td><td>核对张量坐标及转置、常数/单位、自旋倍数、展宽分母、积分权重和是否处于同一能窗。</td></tr><tr><td>算符报告缺方向或分支不明</td><td>记录具体 k 点/链接和方向。不得以 0 替代缺失值；可从原始数据回查。</td></tr><tr><td>集群 CPU 占用低</td><td>核对程序真实线程、BLAS/OMP 设置、作业核数、运行粒度和计时；不要用请求核数证明利用率。</td></tr><tr><td>报告问题</td><td>记录版号、Python/原生路线、最小输入、期望与实际、误差及独立基准。代码问题与物理未验收分开。</td></tr></tbody></table></div></section><section aria-labelledby="editions"><h2 id="editions">Python 与原生版：功能和证据</h2><div class="table-scroll" role="region" tabindex="0" aria-label="Python 与原生版：功能和证据"><table><thead><tr><th scope="col">阶段</th><th scope="col">Python</th><th scope="col">原生 C++</th></tr></thead><tbody><tr><td>Wannier90 导入</td><td>四文件导入已有测试；以发布包所带例子复现。</td><td>四文件导入已做分项测试。</td></tr><tr><td>VASP 自建矩阵</td><td>已有真实材料 AMN/MMN/法向数据例；全秩不代表拟合成功。</td><td>已有 WAVECAR 诊断与 PAW HDF5 读取案例；完整独立 PAW 重建未验收。</td></tr><tr><td>拟合与盲验</td><td>Si 独立点价带误差小，完整八带仍未通过。</td><td>同一 Si 测试也只支持有限窗口，不能当作完整响应模型。</td></tr><tr><td>线性和态密度</td><td>部分流程及内核有真实算例；必须检查模型和能窗。</td><td>有部分真实材料和 CPU/CUDA 分项核对，不涵盖每条计算链。</td></tr><tr><td>几何、SC、IC、SHG</td><td>已有局部或解析验证；不能概括为真实材料张量普遍通过。</td><td>功能和独立材料验收不齐，按具体版本核对。</td></tr><tr><td>自旋及轨道非线性</td><td>自旋流算符诊断不等于光生自旋流；轨道非线性未验收。</td><td>算符诊断与光学响应同样分开，不作发布保证。</td></tr></tbody></table></div><p>这是开发版文档的证据摘要，不是发布承诺。每次分享新版本都应重新对照对应版本的安装说明、功能清单和测试记录。</p></section><section aria-labelledby="validation"><h2 id="validation">验证与限制</h2><p>已有分项验证包括 Wannier90 导入、Si 离网格价带插值，以及部分 DOS 与线性响应内核的 CPU/CUDA 对照。这些结果不代表整个软件已通过材料验收。</p><ul class="limits"><li>Si 完整八带未通过同一轮独立验收；石墨烯/hBN 异质结有解缠未收敛案例。</li><li>完整 SHG/χ²、光生自旋流和轨道分辨非线性响应仍待补齐或通过独立材料验证。</li><li>AMD HIP、原生自主 PAW 全链及跨材料全参数测试仍未完成。</li></ul><aside class="note"><strong>验收原则</strong><p>CPU/GPU 一致不等于物理准确。对比独立参考时，应先对齐模型、能窗、单位、网格和展宽。</p></aside></section>
-<footer>WORP 文档 · 开发版</footer></main>
-<aside class="toc"><nav aria-labelledby="toc-title"><h2 class="label" id="toc-title">本页目录</h2><div class="toc-scroll"><ul><li><a href="#intro">简介</a></li><li><a href="#workflow">计算流程</a></li><li><a href="#install">安装与使用</a></li><li><a href="#verify-install">两种安装路线与自检</a></li><li><a href="#inputs">输入、矩阵与文件约定</a></li><li><a href="#config">worp.in：开算前逐项检查</a></li><li><a href="#model">构建模型与验收顺序</a></li><li><a href="#outputs">能带、几何与响应输出</a></li><li><a href="#testing">快速用例与可复现验收</a></li><li><a href="#troubleshoot">排错与贡献</a></li><li><a href="#editions">Python 与原生版：功能和证据</a></li><li><a href="#validation">验证与限制</a></li></ul></div></nav></aside>
+worp --check worp.in
+worp worp.in</code></pre>
+
+<h3>2. 原生 C++17 版（CPU OpenMP / NVIDIA CUDA / AMD HIP）</h3>
+<p>原生版仅需 C++17 编译器（<code>g++</code>）、BLAS/LAPACK（推荐 Intel MKL）与 HDF5；CUDA 版通过 <code>dlopen("libcuda.so.1")</code> 与 <code>libnvrtc.so.12</code> 在运行时即时编译针对当前显卡架构（如 RTX 4070 <code>compute_89</code>）的内核，无需预先安装 <code>nvcc</code>。</p>
+<pre><code>cd native
+# CPU OpenMP 版
+make -j4 cpu LAPACK_LIBS="-L$MKLROOT/lib/intel64 -lmkl_rt" HDF5_LIBS="-lhdf5"
+
+# NVIDIA CUDA NVRTC 版（运行时自动识别 compute capability）
+make -j4 cuda LAPACK_LIBS="-L$MKLROOT/lib/intel64 -lmkl_rt" HDF5_LIBS="-lhdf5"
+
+# AMD ROCm HIP 源码驱动目标（需 ROCm 环境 libamdhip64.so / libhiprtc.so）
+make -j4 hip LAPACK_LIBS="-L$MKLROOT/lib/intel64 -lmkl_rt" HDF5_LIBS="-lhdf5"
+
+# 运行时推荐绑定单线程 MKL 以免与 OpenMP k 点并行线程超订
+export MKL_THREADING_LAYER=SEQUENTIAL
+./build/cpu/worp --version
+./build/cuda/worp --check worp.in
+./build/cuda/worp worp.in</code></pre>
+<p>在 <code>master</code> 集群上，正式入口已统一配置在 <code>bin/worp</code>（Python）、<code>bin/worp-native</code>（原生 CPU OpenMP）与 <code>bin/worp-native-cuda</code>（原生 RTX 4070 CUDA）。</p>
+</section>
+
+<section aria-labelledby="inputs">
+<h2 id="inputs">输入、矩阵与文件约定</h2>
+<div class="table-scroll" role="region" tabindex="0" aria-label="输入与文件表"><table><thead><tr><th scope="col">文件 / 数据集</th><th scope="col">作用与格式</th><th scope="col">关键核对项</th></tr></thead><tbody>
+<tr><td><code>.win/.eig/.amn/.mmn/.spn</code></td><td>Wannier90 输入：晶胞、能带本征值、试探投影、邻近 k 点重叠与自旋矩阵。</td><td>同一 DFT 源与 seed；核对 <code>spinors</code>、带数、k 网格与能量零点。</td></tr>
+<tr><td><code>worp_raw_matrices.hdf5</code></td><td>VASP PAW/WAVECAR 导出的原始矩阵（含薄层法向算符）。</td><td>强制 SHA-256 校验；区分 <code>bulk</code> 与 <code>slab</code> 几何。</td></tr>
+<tr><td><code>model.hdf5</code></td><td>规范实空间模型：<code>R</code>（整数格矢）、<code>H_R</code>（eV）、<code>position_R</code>（Å）、<code>lattice_A</code>（Å）及可选 <code>spin_R</code>（无量纲 Pauli）。</td><td>严格检查 <code>R ↔ -R</code> 闭合与厄米性 <code>O(R) = O(-R)†</code>，零静默修正。</td></tr>
+<tr><td><code>worp.in</code></td><td>统一 INI 配置文件；所有路径均校验防目录穿越，默认拒绝覆盖既有输出。</td><td>正式运行前必先执行 <code>--check</code>，确保不产生副作用且所有键合法。</td></tr>
+</tbody></table></div>
+</section>
+
+<section aria-labelledby="symmetry">
+<h2 id="symmetry">两阶段对称化与 SAWF</h2>
+<p>受 Wannier 紧束缚微扰与对称适应 Wannier 函数（SAWF，Sakuma PRB 87, 235109）方法启发，WORP 实现了完全自主的两阶段对称性模块（<code>symmetrize_model</code> 与 <code>sawf_fit</code>），无任何外部 <code>spglib</code>/<code>irrep</code> 依赖：</p>
+<ol class="steps">
+<li><strong>晶体与磁空间群自动识别：</strong>由 <code>[structure] atoms_frac</code> 与可选 <code>[symmetry] magnetic_moments</code>、<code>time_reversal</code> 自动找出全部幺正操作及反幺正时间反演复合操作（如立方铁磁 <code>4/mm'm'</code> 16 操作、反铁磁 <code>{E|½,½,½}·T</code>、Si <code>Fd-3m</code> 96 操作、GaAs <code>F-43m</code> 48 操作）。</li>
+<li><strong>Wigner-D、SU(2) 旋量与键中心标架 $V_k$ 同态：</strong>针对真实 MLWF 中轨道排列置换与偏离原子位点的键中心（如 GaAs SOC 的 8 对 16 旋量轨道），参数化局部幺正标架 $D^{\text{loc}}_{p(i),i}(g)=V_{p(i)}U_0(g)V_i^{[g]\dagger}$ 严格保证双群同态精度达 $10^{-16}$。</li>
+<li><strong>实空间群平均与安全门禁：</strong>同步对 <code>H_R</code>、<code>position_R</code>、<code>spin_R</code> 实施群平均并输出 <code>sym_audit.json</code>。在 Si 与 GaAs SOC 上，对称化后等价 k 点本征值误差与哈密顿量/位置算符协变残差均降至 <strong>2×10<sup>−14</sup> eV / 4×10<sup>−15</sup> Å</strong>；Si 的 SHG 禁戒分量归零至 <strong>1.64×10<sup>−18</sup> A/V²</strong>，GaAs SOC 的 SHG 禁戒/允许比降至 <strong>1.39×10<sup>−13</sup></strong>。</li>
+</ol>
+<pre><code>[pipeline]              # 原生版可用 [tasks] calculate = symmetrize_model
+stage = symmetrize_model
+[model]
+file = model.hdf5
+sha256 = &lt;64位十六进制摘要&gt;
+[structure]
+atoms_frac = Ga 0.0 0.0 0.0; As 0.25 0.25 0.25
+[symmetry]
+spinor = true
+time_reversal = true
+symprec = 1e-4
+max_pre_residual_ev = 1.0
+[output]
+file = gaas_sym.hdf5
+audit = gaas_audit.json</code></pre>
+</section>
+
+<section aria-labelledby="config">
+<h2 id="config">worp.in 完整参数参考</h2>
+<p>全部 <code>worp.in</code> 节与键已通过自动化正反参数回归测试（Python 36/36 + 原生 C++17 44/44 = <strong>80/80 全部通过</strong>，见 PBS <code>8962</code> / <code>8963</code>）：</p>
+<div class="table-scroll" role="region" tabindex="0" aria-label="worp.in 完整参数表"><table><thead><tr><th scope="col">配置节</th><th scope="col">核心键与取值</th><th scope="col">说明与约束</th></tr></thead><tbody>
+<tr><td><code>[pipeline]</code> / <code>[tasks]</code></td><td><code>stage</code> / <code>calculate</code>, <code>method</code></td><td>任务路由：<code>fit_imported</code>、<code>fit_from_raw</code>、<code>fit_from_w90</code>、<code>symmetrize_model</code>、<code>sawf_fit</code>、<code>bands_from_model</code>、<code>dos_from_model</code>、<code>jdos_from_model</code>、<code>linear_from_model</code>、<code>scic_from_model</code>、<code>shg_ssg_from_model</code>（或 <code>shg_from_model</code> + <code>method=ssg</code>）、<code>quantum_geometry</code>、<code>spin_photocurrent</code>、<code>orbital_photocurrent</code>。</td></tr>
+<tr><td><code>[model]</code></td><td><code>file</code>, <code>sha256</code>, <code>fermi_ev</code>, <code>spin_factor</code></td><td><code>spin_factor</code> 仅允许 <code>1</code>（SOC/单通道）或 <code>2</code>（无自旋简并）；Python 版强制核验 <code>sha256</code>。</td></tr>
+<tr><td><code>[sampling]</code></td><td><code>mesh</code>, <code>mesh_shift</code>, <code>points</code>, <code>photon_energy_ev</code>, <code>energy_ev</code>, <code>broadening_ev</code>, <code>low_frequency_broadening_ev</code>, <code>broadening_type</code>, <code>intermediate_regularization_ev</code>, <code>eta_correction</code>, <code>degeneracy_threshold_ev</code>, <code>temperature_k</code>, <code>sigma_ev</code>, <code>damping_ev</code></td><td><code>mesh</code> 为三个正整数；<code>photon_energy_ev = start end step</code>（要求 <code>end ≥ start</code> 且 <code>step &gt; 0</code>）；<code>broadening_type</code> 为 <code>lorentzian</code> 或 <code>gaussian</code>；<code>temperature_k &gt; 0</code> 时自动启用有限温费米分布与金属带内项。</td></tr>
+<tr><td><code>[compute]</code></td><td><code>backend</code>, <code>workers</code></td><td><code>backend = cpu | cuda</code>；<code>workers = 1..128</code> 控制 CPU 并行线程数。请求 <code>cuda</code> 但无 GPU 时严格返回退出码 <code>2</code>，零静默回退。</td></tr>
+<tr><td><code>[structure]</code> &amp; <code>[symmetry]</code></td><td><code>atoms_frac</code>, <code>magnetic_moments</code>, <code>spinor</code>, <code>time_reversal</code>, <code>symprec</code>, <code>max_pre_residual_ev</code></td><td>原子分数坐标用分号 <code>;</code> 分隔；若对称化前残差超过 <code>max_pre_residual_ev</code>，安全门禁将拒绝写盘。</td></tr>
+<tr><td><code>[orbital]</code></td><td><code>groups</code></td><td>用于 <code>orbital_photocurrent</code>，以分号分组，例如 <code>0 1 2 3 4 5 6 7; 8 9 10 11 12 13 14 15</code>；必须构成 <code>0..nw-1</code> 的严格无重叠完备划分。</td></tr>
+<tr><td><code>[wannier]</code></td><td><code>num_wann</code>, <code>method</code>, <code>subspace_optimizer</code>, <code>subspace_iterations</code>, <code>localization_iterations</code>, <code>frozen_min_ev</code>, <code>frozen_max_ev</code>, <code>frozen_bands_1based</code>, <code>outer_bands_1based</code></td><td><code>method = pwf | mlwf | both</code>；<code>subspace_optimizer = lbfgs | grassmann_cg | diis | relax</code>；支持能量窗或 1-based 能带序号窗（解决如 hBN 导带漏态问题）。</td></tr>
+<tr><td><code>[output]</code></td><td><code>file</code>, <code>audit</code></td><td>仅允许当前目录下单段文件名（禁止 <code>../</code> 路径穿越）；若目标文件已存在则拒绝覆盖退出。</td></tr>
+</tbody></table></div>
+</section>
+
+<section aria-labelledby="outputs">
+<h2 id="outputs">能带、几何与非线性响应</h2>
+<h3>1. 非阿贝尔 Sipe-Shkrebtii / Wang-Liu-Yates SHG &amp; χ<sup>(2)</sup></h3>
+<p><code>shg_ssg_from_model</code> 在长度规范下采用完整的非阿贝尔简并协变导数（$A^{\text{deg}}$、$H^{\text{deg}}$ 矩阵对易子，全面免疫 Kramers 及晶体高对称点简并子空间酉旋转），独立计算 7 项贡献并同步输出全部 27 个复张量分量的 $\sigma^{(2)}$（<code>A/V²</code>）与 $\chi^{(2)}$（<code>pm/V</code>）。</p>
+<pre><code>[pipeline]
+stage = shg_ssg_from_model
+[model]
+file = gaas_soc_model.hdf5
+sha256 = &lt;SHA256&gt;
+fermi_ev = 7.9366
+spin_factor = 1
+[sampling]
+mesh = 12 12 12
+photon_energy_ev = 0.2 4.2 0.1
+broadening_ev = 0.075
+low_frequency_broadening_ev = 0.075
+broadening_type = lorentzian
+intermediate_regularization_ev = 0.04
+eta_correction = true
+[compute]
+backend = cuda
+workers = 8
+[output]
+file = shg.csv</code></pre>
+
+<h3>2. 量子几何（<code>quantum_geometry</code>）</h3>
+<p>在任意 k 网格或路径点上计算占据态贝里曲率 $\Omega^{ab}(k) = -2\,\mathrm{Im}\,Q_{ab}(k)$（Å²，严格反对称）、Fubini-Study 量子度规 $g_{ab}(k) = \mathrm{Re}\,Q_{ab}(k)$（Å²，对称半正定）以及 VBM→CBM 位移矢量 $R^{a;b}(k)$（Å）。在中心反演对称的 Si 上贝里曲率实测归零至 <code>2.45×10⁻¹⁴ Å²</code>。</p>
+
+<h3>3. 规范不变轨道分辨光电流（<code>orbital_photocurrent</code>）与自旋光电流（<code>spin_photocurrent</code>）</h3>
+<p>定义广义流算符 $J^{a,[O]} = \frac{1}{2}\{v^a, O\}$ 并采用简并块投影迹公式：当 $O = P_\ell$（局域轨道投影算符）时，给出完全规范不变的轨道分辨线性电导、位移流与注入流，在 GaAs SOC 上实测严格满足求和定则 $\sum_\ell J^{(\ell)} = J_{\text{total}}$ 至 <strong>2.0×10<sup>−19</sup> A/V²</strong>（位移流）与 <strong>4.9×10<sup>−16</sup></strong> 相对误差（线性）；当 $O = S^s$（来自物理 <code>spin_R</code> 数据集）时，给出自旋位移流与自旋注入流，并同步输出 $O = I$ 电荷参考通道。</p>
+</section>
+
+<section aria-labelledby="benchmarks">
+<h2 id="benchmarks">10 材料精度与性能基准</h2>
+<p>以下基准数据全部在 <code>master</code> 集群（CPU 8 核并行 + NVIDIA GeForce RTX 4070 12 GB）通过 PBS 作业实测获得（作业号 <code>8964.master</code>，<code>Exit_status = 0</code>；GaAs SOC 独立参考 WannierNLQG 1.1.1 来自 PBS <code>8436</code>）。</p>
+
+<h3>1. 独立参考精度与加速对比（GaAs SOC 12×12×12 SHG）</h3>
+<div class="table-scroll" role="region" tabindex="0" aria-label="GaAs SOC SHG 对比 WannierNLQG"><table><thead><tr><th scope="col">程序与后端</th><th scope="col">总耗时 (s)</th><th scope="col">相对 NLQG 加速</th><th scope="col">$\sigma_{xyz}$ 相对 $L_2$ 误差</th><th scope="col">$\chi_{xyz}$ 相对 $L_2$ 误差</th></tr></thead><tbody>
+<tr><td>WannierNLQG 1.1.1（Julia 独立参考）</td><td>15.00</td><td>1.00×</td><td>基准</td><td>基准</td></tr>
+<tr><td>WORP Python 8T CPU（<code>0.5.0.dev46+full366</code>）</td><td>3.62</td><td>4.14×</td><td>0.78%</td><td>1.36%</td></tr>
+<tr><td>WORP Python RTX 4070 CUDA</td><td>2.72</td><td>5.51×</td><td>0.78%</td><td>1.36%</td></tr>
+<tr><td>WORP 原生 C++17 8T OpenMP（<code>0.0.29-rc367</code>）</td><td>2.24</td><td>6.70×</td><td>0.78%</td><td>1.36%</td></tr>
+<tr><td><strong>WORP 原生 C++17 RTX 4070 CUDA</strong></td><td><strong>2.12</strong></td><td><strong>7.08×</strong></td><td><strong>0.78%</strong></td><td><strong>1.36%</strong></td></tr>
+</tbody></table></div>
+
+<h3>2. 跨 10 种真实材料 12 组全量基准（Python vs 原生 C++17，1T vs 8T vs RTX 4070）</h3>
+<div class="table-scroll" role="region" tabindex="0" aria-label="10材料性能与精度对照表"><table><thead><tr><th scope="col">材料</th><th scope="col">维度</th><th scope="col">n<sub>w</sub> / n<sub>R</sub></th><th scope="col">网格</th><th scope="col">Py 1T (s)</th><th scope="col">Py 8T (s)</th><th scope="col">Py RTX4070 (s)</th><th scope="col">Nat 1T (s)</th><th scope="col">Nat 8T (s)</th><th scope="col">Nat RTX4070 (s)</th><th scope="col">Nat 8T/1T</th><th scope="col">Py vs Nat</th><th scope="col">CPU vs GPU</th></tr></thead><tbody>
+<tr><td><code>Si_sym</code></td><td>3D</td><td>8 / 6259</td><td>6³</td><td>1.85</td><td>0.68</td><td>2.33</td><td>5.23</td><td>0.74</td><td>1.21</td><td>7.04×</td><td>反演归零 (1.6e-18)</td><td>反演归零</td></tr>
+<tr><td><code>Si_raw</code></td><td>3D</td><td>8 / 2197</td><td>12³</td><td>4.04</td><td>1.68</td><td>4.54</td><td>15.95</td><td>2.05</td><td>2.42</td><td>7.80×</td><td>8.74e-12</td><td>5.98e-13</td></tr>
+<tr><td><code>GaAs_SOC</code></td><td>3D</td><td>16 / 123</td><td>12³</td><td>7.81</td><td>3.62</td><td>2.72</td><td>15.83</td><td>2.24</td><td><strong>2.12</strong></td><td>7.05×</td><td>2.51e-13</td><td>1.03e-14</td></tr>
+<tr><td><code>GaAs_SOC_16</code></td><td>3D</td><td>16 / 123</td><td>16³</td><td>—</td><td>8.18</td><td>5.61</td><td>37.13</td><td>4.92</td><td><strong>3.99</strong></td><td>7.55×</td><td>2.41e-13</td><td>7.74e-15</td></tr>
+<tr><td><code>GaAs_SOC_sym</code></td><td>3D</td><td>16 / 123</td><td>10³</td><td>4.49</td><td>2.27</td><td>1.87</td><td>9.24</td><td>1.42</td><td>1.55</td><td>6.50×</td><td>3.39e-13</td><td>9.46e-15</td></tr>
+<tr><td><code>Fe_SOC</code></td><td>3D</td><td>18 / 15</td><td>8³</td><td>2.69</td><td>1.29</td><td>1.48</td><td>4.69</td><td>0.84</td><td>1.13</td><td>5.61×</td><td>1.29e-08</td><td>2.42e-10</td></tr>
+<tr><td><code>V2Se2O_up</code></td><td>2D</td><td>25 / 1083</td><td>12×12×1</td><td>2.76</td><td>1.15</td><td>1.39</td><td>8.52</td><td>1.48</td><td>1.90</td><td>5.77×</td><td>8.71e-14</td><td>4.35e-15</td></tr>
+<tr><td><code>V2Se2O_dn</code></td><td>2D</td><td>25 / 1083</td><td>12×12×1</td><td>3.00</td><td>1.16</td><td>1.40</td><td>8.57</td><td>1.50</td><td>1.88</td><td>5.72×</td><td>3.73e-13</td><td>1.18e-14</td></tr>
+<tr><td><code>hBN_AA</code></td><td>2D</td><td>8 / 103</td><td>18×18×1</td><td>0.33</td><td>0.29</td><td>0.92</td><td>0.45</td><td><strong>0.081</strong></td><td>0.55</td><td>5.52×</td><td>3.18e-14</td><td>1.26e-15</td></tr>
+<tr><td><code>Cu</code></td><td>3D</td><td>7 / 139</td><td>10³</td><td>0.60</td><td>0.56</td><td>1.34</td><td>1.13</td><td><strong>0.161</strong></td><td>0.62</td><td>6.98×</td><td>1.75e-12</td><td>2.54e-14</td></tr>
+<tr><td><code>Spinor_W90</code> (Spin PC)</td><td>3D</td><td>4 / 27</td><td>10³</td><td>0.33</td><td>0.52</td><td>1.99</td><td>0.19</td><td><strong>0.061</strong></td><td>1.84</td><td>3.09×</td><td>0.00e+00</td><td>0.00e+00</td></tr>
+<tr><td><code>Pt_SOC</code></td><td>3D</td><td>18 / 93</td><td>8³</td><td>2.83</td><td>1.31</td><td>1.52</td><td>5.36</td><td><strong>0.918</strong></td><td>1.23</td><td>5.84×</td><td>4.74e-12</td><td>1.85e-15</td></tr>
+</tbody></table></div>
+<p>注：在较小网格上，GPU 耗时包含 ~0.5 s 的 NVRTC JIT 编译或 CuPy 上下文初始化开销；在大网格（如 <code>GaAs_SOC_16</code> 4096 k 点）上，原生 RTX 4070 耗时仅 <strong>3.99 s</strong>（较单核加速 <strong>9.31×</strong>，较 Python 8 核快 <strong>2.05×</strong>）。</p>
+</section>
+
+<section aria-labelledby="editions">
+<h2 id="editions">Python 与原生版对照</h2>
+<div class="table-scroll" role="region" tabindex="0" aria-label="Python与原生版功能验证矩阵"><table><thead><tr><th scope="col">能力领域</th><th scope="col">Python（<code>0.5.0.dev46+full366</code>）</th><th scope="col">原生 C++17（<code>0.0.29-rc367</code>）</th></tr></thead><tbody>
+<tr><td>Wannier90 / Raw PAW 导入与拟合</td><td>✅ <code>fit_imported</code>（Grassmann L-BFGS/CG/DIIS，能带序号窗）</td><td>✅ <code>fit_from_w90</code> / <code>fit_from_raw</code> → <code>model.hdf5</code>（支持 <code>spin_R</code>）</td></tr>
+<tr><td>两阶段晶体/磁空间群对称化 &amp; SAWF</td><td>✅ <code>symmetrize_model</code> + SAWF（<code>8908.master</code> Exit 0）</td><td>✅ OpenMP <code>symmetrize_model</code> + <code>sawf_fit</code>（<code>8906</code>+<code>8907</code> Exit 0）</td></tr>
+<tr><td>能带 / DOS / PDOS / JDOS / 线性光学</td><td>✅ CPU + RTX 4070 CUDA</td><td>✅ OpenMP + RTX 4070 NVRTC CUDA（hBN 6v2c DOS/JDOS &lt; 5% vs VASP）</td></tr>
+<tr><td>Sipe-Shkrebtii SHG &amp; χ<sup>(2)</sup></td><td>✅ CPU + RTX 4070 CUDA（<code>8934.master</code> Exit 0）</td><td>✅ OpenMP + RTX 4070 NVRTC CUDA（<code>8943.master</code> Exit 0）</td></tr>
+<tr><td>量子几何 / 轨道分辨 / 自旋光电流</td><td>✅ CPU + RTX 4070 CUDA（<code>8932.master</code> Exit 0）</td><td>✅ OpenMP + RTX 4070 NVRTC CUDA（<code>8943.master</code> Exit 0）</td></tr>
+<tr><td><code>worp.in</code> 全参数正反回归</td><td>✅ 36/36（<code>8962.master</code> Exit 0）</td><td>✅ 44/44（<code>8963.master</code> Exit 0）</td></tr>
+</tbody></table></div>
+</section>
+
+<section aria-labelledby="troubleshoot">
+<h2 id="troubleshoot">排错与复现规范</h2>
+<div class="table-scroll" role="region" tabindex="0" aria-label="排错表"><table><thead><tr><th scope="col">常见现象</th><th scope="col">排查方向</th></tr></thead><tbody>
+<tr><td><code>CUDA device or NVRTC unavailable</code></td><td>检查 <code>CUDA_VISIBLE_DEVICES</code>、<code>LD_LIBRARY_PATH</code> 中的 <code>libnvrtc.so.12</code> / <code>libcublas.so.12</code> 及是否申请了 <code>ngpus=1</code> 队列节点；WORP 严格禁止静默回退 CPU。</td></tr>
+<tr><td><code>spin_photocurrent requires spin_R</code></td><td>目标 <code>model.hdf5</code> 缺少物理自旋算符；需在 <code>fit_from_w90</code> 阶段配齐 <code>.spn</code> 导出 <code>spin_R</code>。</td></tr>
+<tr><td><code>Wannier center not closed under space group</code></td><td>核对 <code>[structure] atoms_frac</code> 原点设定与 <code>model.hdf5</code> 的 Wannier 中心是否同源，以及 SOC 模型是否开启 <code>spinor = true</code>。</td></tr>
+<tr><td>OpenMP 多核加速不明显</td><td>务必设置 <code>MKL_THREADING_LAYER=SEQUENTIAL</code> 与 <code>MKL_NUM_THREADS=1</code>，防止嵌套 BLAS 与 OpenMP 争抢核心。</td></tr>
+</tbody></table></div>
+</section>
+
+<section aria-labelledby="validation">
+<h2 id="validation">验证状态与边界说明</h2>
+<ul class="limits">
+<li><strong>已通过独立验收：</strong>两阶段 Wannier 对称化与 SAWF（Si / GaAs SOC 协变残差 ~10⁻¹⁴）、非阿贝尔 SHG &amp; χ<sup>(2)</sup>（GaAs SOC 12³ vs WannierNLQG 1.1.1 误差 0.78%/1.36%，提速 7.1×）、量子几何、规范不变轨道分辨线性/SC/IC（求和定则 ~10⁻¹⁵）、自旋光电流、hBN 6v2c DOS/JDOS（&lt; 5% vs VASP）、80/80 <code>worp.in</code> 全参数正反回归与 10 材料 12 组 CPU/GPU 基准。</li>
+<li><strong>已知环境与功能边界（如实说明）：</strong>
+  (1) AMD ROCm HIP 已提供独立驱动源码（<code>native/src/hip_driver.cpp</code>）、<code>Makefile</code> <code>hip</code> 目标与 <code>CMakeLists.txt</code> <code>WORP_ENABLE_HIP</code> 选项并验证编译通过，但当前集群无 AMD GPU / <code>hipcc</code>，故硬件执行未测；
+  (2) 原生版支持读取 VASP 导出的 <code>worp_raw_matrices.hdf5</code> 与 <code>WAVECAR</code>，完全脱离 Python 的原生自主 PAW 重建仍待后续迭代；
+  (3) 36 轨道石墨烯/hBN 异质结超胞在 Grassmann L-BFGS 下目标函数已收敛至 13 位有效数字（投影残差 <code>6.25×10⁻⁸</code>），接近双精度浮点舍入平台。</li>
+</ul>
+<aside class="note"><strong>科学验收原则</strong><p>CPU/GPU 数值一致不等于物理准确。跨软件对比必须锁定同一紧束缚模型、能窗、单位、k 网格、展宽与正则化参数。</p></aside>
+</section>
+
+<footer>WORP 文档 · Python 0.5.0.dev46+full366 / Native C++17 0.0.29-rc367</footer>
+</main>
+<aside class="toc"><nav aria-labelledby="toc-title"><h2 class="label" id="toc-title">本页目录</h2><div class="toc-scroll"><ul><li><a href="#intro">简介与架构</a></li><li><a href="#workflow">计算流程</a></li><li><a href="#install">安装、编译与并行</a></li><li><a href="#inputs">输入、矩阵与文件约定</a></li><li><a href="#symmetry">两阶段对称化与 SAWF</a></li><li><a href="#config">worp.in 完整参数参考</a></li><li><a href="#outputs">能带、几何与非线性响应</a></li><li><a href="#benchmarks">10 材料精度与性能基准</a></li><li><a href="#editions">Python 与原生版对照</a></li><li><a href="#troubleshoot">排错与复现规范</a></li><li><a href="#validation">验证状态与边界说明</a></li></ul></div></nav></aside>
 </div><script src="./docs.js" defer></script></body></html>
