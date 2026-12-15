@@ -12,7 +12,6 @@
 <h1 id="intro">Overview</h1>
 <p><strong>WORP</strong> (Wannier Optical Response Package) is a standalone scientific software suite for Wannier modeling, crystal/magnetic space-group symmetrization, quantum geometry, and linear/nonlinear optical responses with zero external solver dependencies (no runtime dependency on <code>Wannier90</code>, <code>Postw90</code>, <code>WannierNLQG</code>, <code>WannierBerri</code>, <code>spglib</code>, or <code>irrep</code>). It ships in two parity-verified editions: <strong>Python (<code>0.5.0.dev46+full366</code>)</strong> and <strong>Native C++17 (<code>0.0.29-rc367</code>)</strong>.</p>
 <p>Both editions share the same <code>worp.in</code> INI schema and canonical HDF5 model format, supporting <strong>multi-core CPU parallelism</strong> (outer OpenMP / Python <code>workers = N</code> across <i>k</i>-points) and <strong>NVIDIA CUDA GPU acceleration</strong> (CuPy CUDA 12 &amp; Native NVRTC runtime JIT kernels), enforcing <strong>zero silent fallback</strong>: if <code>backend = cuda</code> is requested when no GPU/driver is available, WORP exits immediately with a non-zero error code.</p>
-<figure><img src="../bands.svg" alt="Wannier band interpolation diagram"><figcaption>Schematic Wannier tight-binding interpolation and optical response pipeline.</figcaption></figure>
 </section>
 
 <section aria-labelledby="workflow">
