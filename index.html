@@ -1,18 +1,18 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>WORP · 用户手册与验证文档</title><link rel="stylesheet" href="./docs.css"><link rel="alternate" hreflang="zh-CN" href="./"><link rel="alternate" hreflang="en" href="./en/"></head>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>WORP · 用户手册与完整参数文档</title><link rel="stylesheet" href="./docs.css"><link rel="alternate" hreflang="zh-CN" href="./"><link rel="alternate" hreflang="en" href="./en/"></head>
 <body><a class="skip" href="#main">跳到正文</a>
 <header class="bar"><div class="bar-inner"><a class="brand" href="./" aria-label="文档首页"><span class="mark" aria-hidden="true">W</span><b>WORP</b><span class="brand-sub">用户指南</span></a>
 <div class="header-actions"><a class="language download" href="https://github.com/bliu29/WORP" aria-label="下载 · GitHub 私有仓库">下载</a><a class="language" id="language" href="./en/" hreflang="en" lang="en" aria-label="切换到英文">English</a></div></div></header>
 <div class="layout">
-<aside class="side"><nav aria-label="用户指南"><span class="label">用户指南</span><ul><li><a href="#intro">简介与架构</a></li><li><a href="#workflow">计算流程</a></li><li><a href="#install">安装、编译与并行</a></li><li><a href="#inputs">输入、矩阵与文件约定</a></li><li><a href="#symmetry">两阶段对称化与 SAWF</a></li><li><a href="#config">worp.in 完整参数参考</a></li><li><a href="#outputs">能带、几何与非线性响应</a></li><li><a href="#benchmarks">10 材料精度与性能基准</a></li><li><a href="#editions">Python 与原生版对照</a></li><li><a href="#troubleshoot">排错与复现规范</a></li><li><a href="#validation">验证状态与边界说明</a></li></ul></nav></aside>
-<main id="main" tabindex="-1"><details class="mobile"><summary>打开文档目录</summary><nav aria-label="用户指南"><ul><li><a href="#intro">简介与架构</a></li><li><a href="#workflow">计算流程</a></li><li><a href="#install">安装、编译与并行</a></li><li><a href="#inputs">输入、矩阵与文件约定</a></li><li><a href="#symmetry">两阶段对称化与 SAWF</a></li><li><a href="#config">worp.in 完整参数参考</a></li><li><a href="#outputs">能带、几何与非线性响应</a></li><li><a href="#benchmarks">10 材料精度与性能基准</a></li><li><a href="#editions">Python 与原生版对照</a></li><li><a href="#troubleshoot">排错与复现规范</a></li><li><a href="#validation">验证状态与边界说明</a></li></ul></nav></details>
+<aside class="side"><nav aria-label="用户指南"><span class="label">用户指南</span><ul><li><a href="#intro">简介与架构</a></li><li><a href="#workflow">计算流程</a></li><li><a href="#install">安装、编译与并行</a></li><li><a href="#inputs">输入、矩阵与文件约定</a></li><li><a href="#symmetry">两阶段对称化与 SAWF</a></li><li><a href="#config">worp.in 完整参数手册</a></li><li><a href="#outputs">能带、几何与非线性响应</a></li><li><a href="#benchmarks">10 材料精度与性能基准</a></li><li><a href="#editions">Python 与原生版对照</a></li><li><a href="#troubleshoot">排错与复现规范</a></li><li><a href="#validation">验证状态与边界说明</a></li></ul></nav></aside>
+<main id="main" tabindex="-1"><details class="mobile"><summary>打开文档目录</summary><nav aria-label="用户指南"><ul><li><a href="#intro">简介与架构</a></li><li><a href="#workflow">计算流程</a></li><li><a href="#install">安装、编译与并行</a></li><li><a href="#inputs">输入、矩阵与文件约定</a></li><li><a href="#symmetry">两阶段对称化与 SAWF</a></li><li><a href="#config">worp.in 完整参数手册</a></li><li><a href="#outputs">能带、几何与非线性响应</a></li><li><a href="#benchmarks">10 材料精度与性能基准</a></li><li><a href="#editions">Python 与原生版对照</a></li><li><a href="#troubleshoot">排错与复现规范</a></li><li><a href="#validation">验证状态与边界说明</a></li></ul></nav></details>
 <p class="tag">Python 0.5.0.dev46+full366 · Native C++17 0.0.29-rc367</p>
 <div class="name" lang="en">Wannier Optical Response Package</div>
 
 <section aria-labelledby="intro">
 <h1 id="intro">简介与架构</h1>
 <p>WORP（Wannier Optical Response Package）是一套面向凝聚态物理与计算材料学的自主 Wannier 建模、晶体/磁空间群对称化、量子几何与线性/非线性光学响应计算软件包。软件不依赖外部 <code>Wannier90</code>、<code>Postw90</code>、<code>WannierNLQG</code>、<code>WannierBerri</code>、<code>spglib</code> 或 <code>irrep</code> 作为运行时求解器，同步交付 <strong>Python 版（<code>0.5.0.dev46+full366</code>）</strong> 与 <strong>原生 C++17 高性能版（<code>0.0.29-rc367</code>）</strong>。</p>
-<p>两套实现共享一致的 <code>worp.in</code> 配置契约与 HDF5 模型格式，全面支持 <strong>CPU 多核并行</strong>（原生 OpenMP + 单线程嵌套 MKL，Python 多线程 <code>workers</code>）与 <strong>NVIDIA CUDA GPU 加速</strong>（CuPy CUDA 12 与原生 NVRTC 运行时 JIT 编译内核），并遵循<strong>零静默回退</strong>原则：当请求 <code>backend = cuda</code> 而 GPU/驱动不可用时，程序立即以非零状态码报错退出。</p>
+<p>两套实现共享一致的 <code>worp.in</code> 配置契约与 HDF5 模型格式，全面支持 <strong>CPU 多核并行</strong>（由 <code>[compute] workers = N</code> 驱动外层 OpenMP / Python 线程并行处理 <i>k</i> 点）与 <strong>NVIDIA CUDA GPU 加速</strong>（CuPy CUDA 12 与原生 NVRTC 运行时 JIT 编译内核），并遵循<strong>零静默回退</strong>原则：当请求 <code>backend = cuda</code> 而 GPU/驱动不可用时，程序立即以非零状态码报错退出。</p>
 <figure><img src="./bands.svg" alt="Wannier 能带插值示意图"><figcaption>Wannier 实空间紧束缚插值与光学响应流程示意。</figcaption></figure>
 </section>
 
@@ -21,7 +21,7 @@
 <ol class="steps">
 <li><strong>输入准备与矩阵导入：</strong>导入 Wannier90 导出的 <code>.win/.amn/.mmn/.eig</code>（及可选 <code>.spn</code>），或读取 VASP PAW/WAVECAR 导出的原始矩阵 <code>worp_raw_matrices.hdf5</code>（支持 3D 块体与 2D 薄层几何）。</li>
 <li><strong>Grassmann 约束解缠与局域化：</strong>在能窗或精确能带序号窗（<code>frozen_bands_1based</code>）约束下，利用 <code>lbfgs</code> / <code>grassmann_cg</code> / <code>diis</code> / <code>relax</code> 完成子空间解缠（PWF）与最大局域化（MLWF），导出包含 <code>R</code>、<code>H_R</code>、<code>position_R</code>、<code>lattice_A</code>（及可选 <code>spin_R</code>）的规范 <code>model.hdf5</code>。</li>
-<li><strong>两阶段对称化与 SAWF 审计：</strong>自动搜索晶体/磁空间群与反幺正时间反演操作，构建 O(3) Wigner-D 与 SU(2) 旋量双群表示及局部幺正标架 $V_k$，对实空间算符做群平均并输出协变残差审计报告（<code>sym_audit.json</code>）。</li>
+<li><strong>两阶段对称化与 SAWF 审计：</strong>自动搜索晶体/磁空间群与反幺正时间反演操作，构建 O(3) Wigner-D 与 SU(2) 旋量双群表示及局部幺正标架 <i>V<sub>k</sub></i>，对实空间算符做群平均并输出协变残差审计报告（<code>sym_audit.json</code>）。</li>
 <li><strong>能带、量子几何与线性/非线性响应：</strong>基于验证后的模型计算能带、DOS/PDOS/JDOS、线性光学电导、非阿贝尔 Sipe-Shkrebtii SHG &amp; χ<sup>(2)</sup>、量子几何（贝里曲率/量子度规/位移矢量）、自旋位移流与注入流，以及严格满足求和定则的轨道分辨线性/SC/IC 光电流。</li>
 </ol>
 </section>
@@ -39,10 +39,10 @@ worp --version
 worp --check worp.in
 worp worp.in</code></pre>
 
-<h3>2. 原生 C++17 版（CPU OpenMP / NVIDIA CUDA / AMD HIP）</h3>
+<h3>2. 原生 C++17 版（CPU OpenMP 多核 / NVIDIA CUDA / AMD HIP）</h3>
 <p>原生版仅需 C++17 编译器（<code>g++</code>）、BLAS/LAPACK（推荐 Intel MKL）与 HDF5；CUDA 版通过 <code>dlopen("libcuda.so.1")</code> 与 <code>libnvrtc.so.12</code> 在运行时即时编译针对当前显卡架构（如 RTX 4070 <code>compute_89</code>）的内核，无需预先安装 <code>nvcc</code>。</p>
 <pre><code>cd native
-# CPU OpenMP 版
+# CPU OpenMP 多核版
 make -j4 cpu LAPACK_LIBS="-L$MKLROOT/lib/intel64 -lmkl_rt" HDF5_LIBS="-lhdf5"
 
 # NVIDIA CUDA NVRTC 版（运行时自动识别 compute capability）
@@ -51,11 +51,14 @@ make -j4 cuda LAPACK_LIBS="-L$MKLROOT/lib/intel64 -lmkl_rt" HDF5_LIBS="-lhdf5"
 # AMD ROCm HIP 源码驱动目标（需 ROCm 环境 libamdhip64.so / libhiprtc.so）
 make -j4 hip LAPACK_LIBS="-L$MKLROOT/lib/intel64 -lmkl_rt" HDF5_LIBS="-lhdf5"
 
-# 运行时推荐绑定单线程 MKL 以免与 OpenMP k 点并行线程超订
+# 多核并行运行方式：
+# 1) 在 worp.in 的 [compute] 中设置 workers = N（例如 8 或 16），由外层 OpenMP 吃满 N 个 CPU 核心并行处理 k 点；
+# 2) 同时设置 MKL_THREADING_LAYER=SEQUENTIAL（禁止内层 MKL 对每个小矩阵二次开线程），防止出现 N×N 线程超订争抢核心。
 export MKL_THREADING_LAYER=SEQUENTIAL
 ./build/cpu/worp --version
 ./build/cuda/worp --check worp.in
 ./build/cuda/worp worp.in</code></pre>
+<aside class="note"><strong>为什么多核运行时要设置 <code>MKL_THREADING_LAYER=SEQUENTIAL</code>？</strong><p>WORP 原生版完全支持多核并行（通过 <code>workers = N</code> 开启 N 个 OpenMP 线程并行处理不同 k 点，8 核实测加速 <strong>7.0×–7.8×</strong>）。每个 k 点内部的哈密顿量矩阵很小（通常 8×8 到 36×36），如果内层 MKL 也默认开 N 线程，就会产生 N×N 个线程在 N 个核上互相抢占（线程超订），反而拖慢数倍。固定内层 MKL 为顺序执行，才能把全部 CPU 核心高效留给外层 OpenMP k 点并行。</p></aside>
 <p>在 <code>master</code> 集群上，正式入口已统一配置在 <code>bin/worp</code>（Python）、<code>bin/worp-native</code>（原生 CPU OpenMP）与 <code>bin/worp-native-cuda</code>（原生 RTX 4070 CUDA）。</p>
 </section>
 
@@ -73,8 +76,8 @@ export MKL_THREADING_LAYER=SEQUENTIAL
 <h2 id="symmetry">两阶段对称化与 SAWF</h2>
 <p>受 Wannier 紧束缚微扰与对称适应 Wannier 函数（SAWF，Sakuma PRB 87, 235109）方法启发，WORP 实现了完全自主的两阶段对称性模块（<code>symmetrize_model</code> 与 <code>sawf_fit</code>），无任何外部 <code>spglib</code>/<code>irrep</code> 依赖：</p>
 <ol class="steps">
-<li><strong>晶体与磁空间群自动识别：</strong>由 <code>[structure] atoms_frac</code> 与可选 <code>[symmetry] magnetic_moments</code>、<code>time_reversal</code> 自动找出全部幺正操作及反幺正时间反演复合操作（如立方铁磁 <code>4/mm'm'</code> 16 操作、反铁磁 <code>{E|½,½,½}·T</code>、Si <code>Fd-3m</code> 96 操作、GaAs <code>F-43m</code> 48 操作）。</li>
-<li><strong>Wigner-D、SU(2) 旋量与键中心标架 $V_k$ 同态：</strong>针对真实 MLWF 中轨道排列置换与偏离原子位点的键中心（如 GaAs SOC 的 8 对 16 旋量轨道），参数化局部幺正标架 $D^{\text{loc}}_{p(i),i}(g)=V_{p(i)}U_0(g)V_i^{[g]\dagger}$ 严格保证双群同态精度达 $10^{-16}$。</li>
+<li><strong>晶体与磁空间群自动识别：</strong>由 <code>[structure] atoms_frac</code> 与可选 <code>[structure] magnetic_moments</code>、<code>[symmetry] time_reversal</code> 自动找出全部幺正操作及反幺正时间反演复合操作（如立方铁磁 <code>4/mm'm'</code> 16 操作、反铁磁 <code>{E|½,½,½}·T</code>、Si <code>Fd-3m</code> 96 操作、GaAs <code>F-43m</code> 48 操作）。</li>
+<li><strong>Wigner-D、SU(2) 旋量与键中心标架 <i>V<sub>k</sub></i> 同态：</strong>针对真实 MLWF 中轨道排列置换与偏离原子位点的键中心（如 GaAs SOC 的 8 对 16 旋量轨道），参数化局部幺正标架 <i>D</i><sup>loc</sup><sub><i>p</i>(<i>i</i>),<i>i</i></sub>(<i>g</i>) = <i>V</i><sub><i>p</i>(<i>i</i>)</sub> <i>U</i><sub>0</sub>(<i>g</i>) <i>V<sub>i</sub></i><sup>[<i>g</i>]†</sup> 严格保证双群同态精度达 10<sup>−16</sup>。</li>
 <li><strong>实空间群平均与安全门禁：</strong>同步对 <code>H_R</code>、<code>position_R</code>、<code>spin_R</code> 实施群平均并输出 <code>sym_audit.json</code>。在 Si 与 GaAs SOC 上，对称化后等价 k 点本征值误差与哈密顿量/位置算符协变残差均降至 <strong>2×10<sup>−14</sup> eV / 4×10<sup>−15</sup> Å</strong>；Si 的 SHG 禁戒分量归零至 <strong>1.64×10<sup>−18</sup> A/V²</strong>，GaAs SOC 的 SHG 禁戒/允许比降至 <strong>1.39×10<sup>−13</sup></strong>。</li>
 </ol>
 <pre><code>[pipeline]              # 原生版可用 [tasks] calculate = symmetrize_model
@@ -95,24 +98,152 @@ audit = gaas_audit.json</code></pre>
 </section>
 
 <section aria-labelledby="config">
-<h2 id="config">worp.in 完整参数参考</h2>
-<p>全部 <code>worp.in</code> 节与键已通过自动化正反参数回归测试（Python 36/36 + 原生 C++17 44/44 = <strong>80/80 全部通过</strong>，见 PBS <code>8962</code> / <code>8963</code>）：</p>
-<div class="table-scroll" role="region" tabindex="0" aria-label="worp.in 完整参数表"><table><thead><tr><th scope="col">配置节</th><th scope="col">核心键与取值</th><th scope="col">说明与约束</th></tr></thead><tbody>
-<tr><td><code>[pipeline]</code> / <code>[tasks]</code></td><td><code>stage</code> / <code>calculate</code>, <code>method</code></td><td>任务路由：<code>fit_imported</code>、<code>fit_from_raw</code>、<code>fit_from_w90</code>、<code>symmetrize_model</code>、<code>sawf_fit</code>、<code>bands_from_model</code>、<code>dos_from_model</code>、<code>jdos_from_model</code>、<code>linear_from_model</code>、<code>scic_from_model</code>、<code>shg_ssg_from_model</code>（或 <code>shg_from_model</code> + <code>method=ssg</code>）、<code>quantum_geometry</code>、<code>spin_photocurrent</code>、<code>orbital_photocurrent</code>。</td></tr>
-<tr><td><code>[model]</code></td><td><code>file</code>, <code>sha256</code>, <code>fermi_ev</code>, <code>spin_factor</code></td><td><code>spin_factor</code> 仅允许 <code>1</code>（SOC/单通道）或 <code>2</code>（无自旋简并）；Python 版强制核验 <code>sha256</code>。</td></tr>
-<tr><td><code>[sampling]</code></td><td><code>mesh</code>, <code>mesh_shift</code>, <code>points</code>, <code>photon_energy_ev</code>, <code>energy_ev</code>, <code>broadening_ev</code>, <code>low_frequency_broadening_ev</code>, <code>broadening_type</code>, <code>intermediate_regularization_ev</code>, <code>eta_correction</code>, <code>degeneracy_threshold_ev</code>, <code>temperature_k</code>, <code>sigma_ev</code>, <code>damping_ev</code></td><td><code>mesh</code> 为三个正整数；<code>photon_energy_ev = start end step</code>（要求 <code>end ≥ start</code> 且 <code>step &gt; 0</code>）；<code>broadening_type</code> 为 <code>lorentzian</code> 或 <code>gaussian</code>；<code>temperature_k &gt; 0</code> 时自动启用有限温费米分布与金属带内项。</td></tr>
-<tr><td><code>[compute]</code></td><td><code>backend</code>, <code>workers</code></td><td><code>backend = cpu | cuda</code>；<code>workers = 1..128</code> 控制 CPU 并行线程数。请求 <code>cuda</code> 但无 GPU 时严格返回退出码 <code>2</code>，零静默回退。</td></tr>
-<tr><td><code>[structure]</code> &amp; <code>[symmetry]</code></td><td><code>atoms_frac</code>, <code>magnetic_moments</code>, <code>spinor</code>, <code>time_reversal</code>, <code>symprec</code>, <code>max_pre_residual_ev</code></td><td>原子分数坐标用分号 <code>;</code> 分隔；若对称化前残差超过 <code>max_pre_residual_ev</code>，安全门禁将拒绝写盘。</td></tr>
-<tr><td><code>[orbital]</code></td><td><code>groups</code></td><td>用于 <code>orbital_photocurrent</code>，以分号分组，例如 <code>0 1 2 3 4 5 6 7; 8 9 10 11 12 13 14 15</code>；必须构成 <code>0..nw-1</code> 的严格无重叠完备划分。</td></tr>
-<tr><td><code>[wannier]</code></td><td><code>num_wann</code>, <code>method</code>, <code>subspace_optimizer</code>, <code>subspace_iterations</code>, <code>localization_iterations</code>, <code>frozen_min_ev</code>, <code>frozen_max_ev</code>, <code>frozen_bands_1based</code>, <code>outer_bands_1based</code></td><td><code>method = pwf | mlwf | both</code>；<code>subspace_optimizer = lbfgs | grassmann_cg | diis | relax</code>；支持能量窗或 1-based 能带序号窗（解决如 hBN 导带漏态问题）。</td></tr>
-<tr><td><code>[output]</code></td><td><code>file</code>, <code>audit</code></td><td>仅允许当前目录下单段文件名（禁止 <code>../</code> 路径穿越）；若目标文件已存在则拒绝覆盖退出。</td></tr>
+<h2 id="config">worp.in 完整参数手册（逐项说明）</h2>
+<p><code>worp.in</code> 采用标准 INI 语法（<code>[section]</code> + <code>key = value</code>）。<strong>语法规则：</strong>行首 <code>#</code> 或 <code>;</code> 为整行注释；行内仅 <code>#</code> 作为注释起始符（分号 <code>;</code> 保留用于 <code>atoms_frac</code>、<code>magnetic_moments</code>、<code>groups</code>、<code>vertices</code> 的多段分隔）；禁止重复键名与 <code>[DEFAULT]</code> 节。全部核心参数与反例已通过 <strong>80/80</strong> 自动化正反回归测试（Python 36/36 + 原生 C++17 44/44，PBS <code>8962</code> / <code>8963</code>）。下表按配置节逐一列出 WORP 支持的<strong>全部参数</strong>。</p>
+
+<h3>1. <code>[pipeline]</code> 与 <code>[tasks]</code> — 任务路由与流程控制</h3>
+<div class="table-scroll" role="region" tabindex="0" aria-label="pipeline 与 tasks 参数表"><table><thead><tr><th scope="col">节 / 参数名</th><th scope="col">类型 / 允许取值（默认值）</th><th scope="col">适用版本</th><th scope="col">详细用法说明</th></tr></thead><tbody>
+<tr><td><code>[pipeline] stage</code></td><td>字符串（必填，二选一于 <code>tasks.calculate</code>）</td><td>Python / 原生</td><td>指定计算阶段。可选值：<br>
+• 模型构建与导入：<code>import_wannier90</code>、<code>prepare_vasp_paw</code>、<code>fit_imported</code>、<code>cif_to_poscar</code>、<code>vasp_orbital_reference</code><br>
+• 对称化与 SAWF：<code>symmetrize_model</code>、<code>sawf_fit</code><br>
+• 谱与光学响应：<code>shg_ssg_from_model</code>、<code>shg_from_model</code>、<code>chi_from_model</code>、<code>quantum_geometry</code>、<code>spin_photocurrent</code>、<code>orbital_photocurrent</code><br>
+• 投影模型后处理：<code>projected_bands</code>、<code>projected_dos</code>、<code>projected_jdos</code>、<code>projected_spin</code>、<code>projected_spin_current</code>、<code>projected_velocity</code>、<code>projected_cube</code>、<code>validate_qe_velocity</code></td></tr>
+<tr><td><code>[tasks] calculate</code></td><td>字符串或逗号分隔列表（必填，二选一于 <code>pipeline.stage</code>）</td><td>原生 / Python 经典流</td><td>原生版任务入口（亦支持大部分 <code>pipeline.stage</code> 名称）：<code>fit_from_raw</code>、<code>fit_from_w90</code>、<code>symmetrize_model</code>、<code>sawf_fit</code>、<code>bands_from_model</code>、<code>dos_from_model</code>、<code>jdos_from_model</code>、<code>linear_from_model</code>、<code>scic_from_model</code>、<code>shg_ssg_from_model</code>、<code>shg_from_model</code>、<code>chi_from_model</code>、<code>quantum_geometry</code>、<code>spin_photocurrent</code>、<code>orbital_photocurrent</code>、<code>jdos_from_transitions</code>、<code>linear_from_transitions</code>、<code>wavecar_eig</code>，以及 <code>{pwf,mlwf}_{bands,dos,jdos,operators,spin,spin_current}_from_{raw,w90}</code>。<br>Python 经典 TB 响应工作流支持逗号组合：<code>sc</code>、<code>ic</code>、<code>shg</code>、<code>linear</code>、<code>jdos</code>、<code>metric</code>、<code>epsilon2</code>、<code>band_path</code>、<code>slice</code>、<code>native_eig</code>。</td></tr>
+<tr><td><code>[pipeline] method</code></td><td><code>ssg</code> / <code>pwf</code> / <code>mlwf</code>（可选）</td><td>Python / 原生</td><td>在 <code>shg_from_model</code> / <code>chi_from_model</code> 中设为 <code>ssg</code> 时路由至非阿贝尔 Sipe-Shkrebtii SHG 引擎；在 <code>projected_*</code> 阶段中用于指定读取投影模型里的 <code>pwf</code> 或 <code>mlwf</code> 分支。</td></tr>
+<tr><td><code>[pipeline] data</code></td><td>相对/绝对路径</td><td>Python</td><td>指向 <code>fit_imported</code> 的 <code>worp_raw_matrices.hdf5</code> 或 <code>projected_*</code> 阶段的 <code>worp_projected_model.hdf5</code>。</td></tr>
+<tr><td><code>[pipeline] sha256</code></td><td>64 位小写十六进制</td><td>Python</td><td>对 <code>data</code> 文件做强制 SHA-256 完整性校验，不匹配则立即报错退出。</td></tr>
+<tr><td><code>[pipeline] fit</code> / <code>fit_sha256</code></td><td>路径 / 64 位 SHA-256</td><td>Python</td><td><code>projected_*</code> 阶段绑定来源拟合配置文件（<code>worp.in</code>）及其 SHA-256，确保溯源一致。</td></tr>
+<tr><td><code>[tasks] sc_backend</code> / <code>ic_backend</code> / <code>shg_backend</code></td><td><code>python</code> / <code>native</code>（默认 <code>python</code>）</td><td>Python 经典流</td><td>经典 TB 工作流中显式锁定 SC / IC / SHG 求解器实现。</td></tr>
+<tr><td><code>[tasks] combine_spins</code></td><td><code>true</code> / <code>false</code>（默认 <code>false</code>）</td><td>Python 经典流</td><td>共线自旋模型（同时提供 <code>up_tb</code> 与 <code>down_tb</code>）计算完毕后是否自动合并自旋通道总响应。</td></tr>
+</tbody></table></div>
+
+<h3>2. <code>[compute]</code> — 并行线程与 CPU/CUDA 硬件后端</h3>
+<div class="table-scroll" role="region" tabindex="0" aria-label="compute 参数表"><table><thead><tr><th scope="col">参数名</th><th scope="col">类型 / 允许取值（默认值）</th><th scope="col">适用版本</th><th scope="col">详细用法说明</th></tr></thead><tbody>
+<tr><td><code>backend</code></td><td><code>cpu</code> | <code>cuda</code>（默认 <code>cpu</code>）</td><td>Python / 原生</td><td>指定计算设备。设为 <code>cuda</code> 时在 Python 版调用 CuPy CUDA 12，在原生版调用 NVRTC CUDA 内核。<strong>严禁静默回退</strong>：若缺少显卡、驱动或编译支持，立即以退出码 <code>2</code> 报错。</td></tr>
+<tr><td><code>workers</code></td><td>正整数 <code>1..128</code>（默认 <code>1</code>；Python <code>cuda</code> 模式须为 <code>1</code>）</td><td>Python / 原生</td><td>CPU 并行线程数。原生版用于 OpenMP k 点并行（配合 <code>MKL_THREADING_LAYER=SEQUENTIAL</code> 实现近线性加速）；Python 版用于 <code>ThreadPoolExecutor</code> 批处理并行。</td></tr>
+<tr><td><code>use_gpu</code> / <code>cuda_device</code> / <code>device</code></td><td>布尔 / 整数 / 字符串</td><td>Python 经典流</td><td>经典 TB 响应工作流的 GPU 开关与设备编号（如 <code>cuda:0</code>）。</td></tr>
+<tr><td><code>precision</code></td><td><code>float64</code>（默认）</td><td>Python 经典流</td><td>数值计算精度声明，科研验收统一采用双精度 <code>float64</code>。</td></tr>
+<tr><td><code>k_batch</code></td><td>正整数（默认 <code>1</code>）</td><td>Python 经典流</td><td>GPU 每次批量处理的 k 点数量，越大显存占用越高但内核吞吐越高。</td></tr>
+<tr><td><code>shg_workers</code></td><td>正整数（默认 <code>1</code>）</td><td>Python 经典流</td><td>经典有限差分 SHG 模块的 CPU 进程/线程并行数。</td></tr>
+</tbody></table></div>
+
+<h3>3. <code>[model]</code> — 模型文件、费米能与自旋约定</h3>
+<div class="table-scroll" role="region" tabindex="0" aria-label="model 参数表"><table><thead><tr><th scope="col">参数名</th><th scope="col">类型 / 允许取值（默认值）</th><th scope="col">适用版本</th><th scope="col">详细用法说明</th></tr></thead><tbody>
+<tr><td><code>file</code></td><td>路径（必填）</td><td>Python / 原生</td><td>规范 HDF5 模型路径（如 <code>model.hdf5</code>），须含 <code>R</code>、<code>H_R</code>（或 <code>H</code>）、<code>position_R</code>（或 <code>A</code>）、<code>lattice_A</code>，以及自旋光电流所需的 <code>spin_R</code>。</td></tr>
+<tr><td><code>sha256</code></td><td>64 位十六进制（Python 多数阶段必填，原生可选）</td><td>Python / 原生</td><td>校验 <code>model.file</code> 的 SHA-256 摘要，防止误用版本不一致的模型。</td></tr>
+<tr><td><code>fermi_ev</code></td><td>浮点数，单位 eV</td><td>Python / 原生</td><td>费米能级（与模型 <code>H_R</code> 能量零点一致），用于划分占据态/非占据态及费米-狄拉克分布。</td></tr>
+<tr><td><code>spin_factor</code></td><td>整数 <code>1</code> 或 <code>2</code>（默认 <code>1</code>）</td><td>Python / 原生</td><td>自旋简并因子：SOC 旋量模型或共线单通道模型必须填 <code>1</code>；无自旋简并模型填 <code>2</code>。填其他值将被拒绝。</td></tr>
+<tr><td><code>source</code></td><td><code>wannier90</code> | <code>vasp</code>（默认 <code>wannier90</code>）</td><td>Python 经典流</td><td>经典工作流模型来源：<code>wannier90</code> 读取 <code>_tb.dat</code>，<code>vasp</code> 配合 <code>[native]</code> 读取 WAVECAR/vasprun。</td></tr>
+<tr><td><code>spin_mode</code></td><td><code>nonmagnetic</code> | <code>soc</code> | <code>collinear</code></td><td>Python 经典流</td><td>经典工作流自旋模式声明。</td></tr>
+<tr><td><code>tb</code> / <code>wsvec</code></td><td>路径</td><td>Python 经典流</td><td>非磁或 SOC 模式的 Wannier90 <code>*_tb.dat</code> 与可选 <code>*_wsvec.dat</code> 文件路径。</td></tr>
+<tr><td><code>up_tb</code> / <code>up_wsvec</code> / <code>down_tb</code> / <code>down_wsvec</code></td><td>路径</td><td>Python 经典流</td><td>共线自旋（<code>spin_mode = collinear</code>）的自旋向上与自旋向下 <code>_tb.dat</code> / <code>_wsvec.dat</code> 文件路径。</td></tr>
+<tr><td><code>spin_axis_cartesian</code></td><td>三个浮点数（如 <code>0 0 1</code>）</td><td>Python 经典流</td><td>共线自旋量子化轴的笛卡尔方向矢量。</td></tr>
+<tr><td><code>position_convention</code></td><td><code>convention_ii</code> | <code>convention_i</code></td><td>Python 经典流</td><td>Wannier 位置矩阵元傅里叶相位约定（默认采用 Wannier90/NLQG 标准 Convention II）。</td></tr>
+<tr><td><code>ws_distance</code></td><td><code>true</code> / <code>false</code></td><td>Python 经典流</td><td>是否启用 <code>wsvec.dat</code> 中的 Wigner-Seitz 最小距离平移修正。</td></tr>
+</tbody></table></div>
+
+<h3>4. <code>[sampling]</code> — k 点网格、能量/光子网格、展宽与正则化</h3>
+<div class="table-scroll" role="region" tabindex="0" aria-label="sampling 参数表"><table><thead><tr><th scope="col">参数名</th><th scope="col">类型 / 允许取值（默认值）</th><th scope="col">适用版本</th><th scope="col">详细用法说明</th></tr></thead><tbody>
+<tr><td><code>mesh</code></td><td>三个正整数 <code>nx ny nz</code>（如 <code>12 12 12</code>，二维体系 <code>18 18 1</code>）</td><td>Python / 原生</td><td>均匀 Monkhorst-Pack 风格倒空间采样网格。任一分量 ≤ 0 或非整数均会被拒绝。</td></tr>
+<tr><td><code>mesh_shift</code></td><td>三个浮点数 <code>sx sy sz</code>（默认 <code>0 0 0</code>）</td><td>Python / 原生</td><td>倒空间网格相对 Γ 点的分数位移，如 <code>0.5 0.5 0.5</code>；每个分量须在 <code>[0, 1)</code> 内。</td></tr>
+<tr><td><code>points</code> / <code>points_sha256</code></td><td>路径 / 64 位 SHA-256（与 <code>mesh</code> 互斥）</td><td>Python / 原生</td><td>从文本文件读取自定义分数坐标 k 点列表（每行 3 列 <code>kx ky kz</code>），适用于能带路径、离网格盲验点或指定 k 点量子几何计算。</td></tr>
+<tr><td><code>photon_energy_ev</code></td><td>三个浮点数 <code>start end step</code>（单位 eV）</td><td>Python / 原生</td><td>光子能量等距网格，如 <code>0.2 4.2 0.1</code>。要求 <code>step &gt; 0</code>、<code>end ≥ start</code> 且步数整除。</td></tr>
+<tr><td><code>energy_ev</code></td><td>三个浮点数 <code>start end step</code>（单位 eV）</td><td>Python / 原生</td><td>DOS / PDOS 的电子能量扫描网格（如 <code>-10 10 0.05</code>），或 <code>pwf_jdos</code> 的跃迁能量网格。</td></tr>
+<tr><td><code>broadening_ev</code></td><td>正浮点数，单位 eV（SHG-SSG 默认 <code>0.075</code>；光电流默认 <code>0.05</code>）</td><td>Python / 原生</td><td>主光学展宽宽度 η（决定吸收峰宽与能量 δ 函数宽度）。</td></tr>
+<tr><td><code>low_frequency_broadening_ev</code></td><td>正浮点数，单位 eV（默认等于 <code>broadening_ev</code>）</td><td>Python / 原生</td><td>SHG-SSG 低频 ω / (ω² + η<sub>0</sub>²) 正则展宽宽度，用于抑制 ω → 0 数值发散。</td></tr>
+<tr><td><code>broadening_type</code></td><td><code>lorentzian</code> | <code>gaussian</code>（SHG-SSG 默认 <code>lorentzian</code>；自旋/轨道光电流默认 <code>gaussian</code>）</td><td>Python / 原生</td><td>展宽核类型。高斯核采用 Wannier90 统一归一 exp(−(<i>x</i>/η)²) / (√π · η)，洛伦兹核为 (η/π) / (<i>x</i>² + η²)。</td></tr>
+<tr><td><code>intermediate_regularization_ev</code></td><td>非负浮点数，单位 eV（默认 <code>0.04</code>）</td><td>Python / 原生</td><td>Wang-Liu-Yates 风格的中间态能量分母正则参数（<code>sc_eta</code>）：PV(<i>x</i>) ≈ <i>x</i> / (<i>x</i>² + η<sub>reg</sub>²)。设为 <code>0.0</code> 时可验证精确点群对称性抵消。</td></tr>
+<tr><td><code>eta_correction</code></td><td><code>true</code> | <code>false</code>（默认 <code>true</code>）</td><td>Python / 原生</td><td>SHG-SSG 广义导数中两带速度差项是否使用未正则化 1/ω<sub><i>mn</i></sub>（设为 <code>true</code> 对齐 Wang-Liu-Yates 2017 / WannierNLQG 1.1.1）。</td></tr>
+<tr><td><code>degeneracy_threshold_ev</code></td><td>正浮点数，单位 eV（默认 <code>1e-4</code>）</td><td>Python / 原生</td><td>能带简并判定阈值：|<i>E<sub>m</sub></i> − <i>E<sub>n</sub></i>| ≤ thr 的能带自动归入同一简并子空间，启用非阿贝尔块投影与协变导数，避免除零与规范依赖。</td></tr>
+<tr><td><code>temperature_k</code></td><td>非负浮点数，单位 K（默认 <code>0.0</code>）</td><td>Python / 原生</td><td>电子温度 <i>T</i>。<code>0.0</code> 为严格阶跃占据；<code>&gt; 0</code> 时启用费米-狄拉克分布并在 SHG-SSG 中计入贝里曲率偶极与半经典金属带内项。</td></tr>
+<tr><td><code>damping_ev</code></td><td>正浮点数，单位 eV</td><td>Python / 原生</td><td><code>linear_from_model</code>、<code>jdos_from_model</code>、<code>scic_from_model</code> 及光电流阶段的洛伦兹/高斯阻尼展宽。</td></tr>
+<tr><td><code>sigma_ev</code></td><td>正浮点数，单位 eV</td><td>Python / 原生</td><td><code>dos_from_model</code> / <code>pwf_dos_*</code> / <code>pwf_jdos_*</code> 的高斯展宽标准差 σ。</td></tr>
+<tr><td><code>eta1_ev</code> / <code>eta2_ev</code></td><td>正浮点数，单位 eV</td><td>Python / 原生</td><td>旧式 <code>periodic_shg</code>（<code>shg_from_model</code> 默认周期解析核）基频 ω 与倍频 2ω 虚部展宽参数。</td></tr>
+<tr><td><code>degenerate_subspaces</code></td><td><code>true</code> / <code>false</code></td><td>原生 <code>scic_from_model</code></td><td>控制原生孤立带 <code>scic_from_model</code> 的简并处理检查开关；默认遇到简并点时显式报错拒绝，避免孤立带核误用。</td></tr>
+<tr><td><code>method</code></td><td><code>ssg</code>（可选）</td><td>Python / 原生</td><td>与 <code>[pipeline] method = ssg</code> 等价，可在 <code>shg_from_model</code> 下切换至 Sipe-Shkrebtii 引擎。</td></tr>
+</tbody></table></div>
+
+<h3>5. <code>[structure]</code> 与 <code>[symmetry]</code> — 晶体/磁空间群对称化与 SAWF</h3>
+<div class="table-scroll" role="region" tabindex="0" aria-label="structure 与 symmetry 参数表"><table><thead><tr><th scope="col">节 / 参数名</th><th scope="col">类型 / 允许取值（默认值）</th><th scope="col">适用版本</th><th scope="col">详细用法说明</th></tr></thead><tbody>
+<tr><td><code>[structure] atoms_frac</code></td><td>分号分隔列表，每项 <code>元素 fx fy fz</code></td><td>Python / 原生</td><td>内联原子分数坐标，例如 <code>Ga 0.0 0.0 0.0; As 0.25 0.25 0.25</code>。与 <code>poscar</code> / <code>win</code> 三选一。</td></tr>
+<tr><td><code>[structure] poscar</code></td><td>路径</td><td>Python / 原生</td><td>从 VASP <code>POSCAR</code> 读取晶格、元素与原子坐标，自动核对与模型 <code>lattice_A</code> 一致。</td></tr>
+<tr><td><code>[structure] win</code></td><td>路径</td><td>Python</td><td>从 Wannier90 <code>.win</code> 读取晶胞、原子坐标及 <code>spinors</code> 标志。</td></tr>
+<tr><td><code>[structure] magnetic_moments</code></td><td>分号分隔列表，每项 <code>mx my mz</code>（可选）</td><td>Python / 原生</td><td>逐原子磁矩笛卡尔分量（顺序与 <code>atoms_frac</code> 一致）；提供后自动切换为磁空间群搜索（轴矢量变换 + 时间反演反向）。</td></tr>
+<tr><td><code>[structure] cif</code> / <code>sha256</code> / <code>species_order</code></td><td>路径 / SHA-256 / 元素列表</td><td>Python <code>cif_to_poscar</code></td><td>有序晶体 CIF 转 VASP POSCAR 专用参数；<code>species_order</code> 按 POTCAR 顺序指定全部元素。</td></tr>
+<tr><td><code>[symmetry] spinor</code></td><td><code>true</code> | <code>false</code>（默认 <code>false</code>，从 <code>.win</code> 读取时随 <code>spinors</code>）</td><td>Python / 原生</td><td>是否为 SOC 旋量模型（启用 SU(2) 旋量双群表示与 Kramers 时间反演 <i>i</i>σ<sub><i>y</i></sub><i>K</i>）。</td></tr>
+<tr><td><code>[symmetry] time_reversal</code></td><td><code>true</code> | <code>false</code>（默认 <code>true</code>）</td><td>Python / 原生</td><td>是否包含反幺正时间反演操作（含磁空间群中的 {<i>R</i>|τ}·<i>T</i> 复合操作）。</td></tr>
+<tr><td><code>[symmetry] symprec</code></td><td>正浮点数（默认 <code>1e-4</code>）</td><td>Python / 原生</td><td>空间群搜索的分数坐标与晶格公差。</td></tr>
+<tr><td><code>[symmetry] representation</code></td><td><code>bond_centers</code> | <code>orbitals</code>（默认 <code>bond_centers</code>）</td><td>Python / 原生</td><td>表示构造模式：<code>bond_centers</code> 针对真实 MLWF 自动聚类键中心并用局部幺正标架 <i>V<sub>k</sub></i> 求解精确双群同态；<code>orbitals</code> 按 <code>projections</code> 用解析 O(3) Wigner-D 构造。</td></tr>
+<tr><td><code>[symmetry] projections</code></td><td>轨道规格字符串（仅 <code>representation=orbitals</code> 或 <code>sawf_fit</code>）</td><td>Python / 原生</td><td>指定各原子的局域轨道角动量（如 <code>Si:sp3</code>、<code>Ga:s;p</code>、<code>Co:d</code>）。</td></tr>
+<tr><td><code>[symmetry] spin_order</code></td><td><code>interleaved</code> | <code>blocked</code>（默认 <code>interleaved</code>）</td><td>Python / 原生</td><td>旋量轨道在索引中的排布方式：交错 <code>(↑,↓,↑,↓)</code> 或分块 <code>(↑..↑,↓..↓)</code>。</td></tr>
+<tr><td><code>[symmetry] center_tol</code></td><td>正浮点数（默认 <code>0.03</code>）</td><td>Python / 原生</td><td><code>bond_centers</code> 模式下 Wannier 中心在空间群下的闭合容差（分数坐标）。</td></tr>
+<tr><td><code>[symmetry] max_pre_residual_ev</code></td><td>正浮点数，单位 eV（默认 <code>0.5</code>）</td><td>Python / 原生</td><td>安全门禁：若对称化前哈密顿量协变残差超过此阈值，说明模型或结构原点失配，程序将拒绝写盘。</td></tr>
+<tr><td><code>[symmetry] block_gap</code> / <code>unitarity_tol</code></td><td>浮点数（默认 <code>1e-3</code> / <code>1e-6</code>）</td><td>原生 <code>sawf_fit</code></td><td>SAWF 子空间不可约表示分块能隙阈值与幺正性验收容差。</td></tr>
+<tr><td><code>[symmetry] group_average</code> / <code>check_physical_spin</code></td><td><code>true</code> | <code>false</code></td><td>原生</td><td>是否执行实空间群平均，以及存在 <code>spin_R</code> 时是否强制审计物理自旋协变性。</td></tr>
+</tbody></table></div>
+
+<h3>6. <code>[orbital]</code> — 规范不变轨道分辨光电流</h3>
+<div class="table-scroll" role="region" tabindex="0" aria-label="orbital 参数表"><table><thead><tr><th scope="col">参数名</th><th scope="col">类型 / 格式</th><th scope="col">适用版本</th><th scope="col">详细用法说明</th></tr></thead><tbody>
+<tr><td><code>groups</code></td><td>分号分隔的 0-based 轨道索引分组（必填）</td><td>Python / 原生</td><td>例如 <code>0 1 2 3 4 5 6 7; 8 9 10 11 12 13 14 15</code>（将 GaAs SOC 的 16 个 Wannier 轨道按 Ga/As 拆分）。程序强制校验所有分组构成 <code>0..nw-1</code> 的严格无重叠完备划分，并自动输出 <code>total</code> 与各 <code>group_i</code> 通道以及求和定则审计报告（<code>sum_rule_audit</code>）。</td></tr>
+</tbody></table></div>
+
+<h3>7. <code>[wannier]</code> — Grassmann 约束解缠与 MLWF 局域化</h3>
+<div class="table-scroll" role="region" tabindex="0" aria-label="wannier 参数表"><table><thead><tr><th scope="col">参数名</th><th scope="col">类型 / 允许取值（默认值）</th><th scope="col">适用版本</th><th scope="col">详细用法说明</th></tr></thead><tbody>
+<tr><td><code>num_wann</code></td><td>正整数</td><td>Python / 原生</td><td>目标 Wannier 函数个数 <i>n<sub>w</sub></i>。</td></tr>
+<tr><td><code>method</code></td><td><code>pwf</code> | <code>mlwf</code> | <code>both</code></td><td>Python / 原生</td><td><code>pwf</code> 仅做约束子空间解缠与试探投影规范；<code>mlwf</code> 追加 Marzari-Vanderbilt 最大局域化；<code>both</code> 同时保存两套分支。</td></tr>
+<tr><td><code>subspace_optimizer</code>（或 <code>optimizer</code>）</td><td><code>lbfgs</code> | <code>grassmann_cg</code> | <code>diis</code> | <code>relax</code>（默认 <code>lbfgs</code>）</td><td>Python / 原生</td><td>Ω<sub>I</sub> 约束子空间解缠优化器。推荐使用 Grassmann 流形 <code>lbfgs</code>，收敛速度远快于传统松弛迭代 <code>relax</code>。</td></tr>
+<tr><td><code>subspace_iterations</code></td><td>整数 <code>0..10000</code>（默认 <code>600</code>）</td><td>Python / 原生</td><td>子空间解缠最大迭代步数。</td></tr>
+<tr><td><code>subspace_relaxation</code></td><td>浮点数 <code>[0, 1)</code>（默认 <code>0.8</code>）</td><td>Python</td><td>仅在 <code>subspace_optimizer = relax</code> 时的测地线超松弛因子。</td></tr>
+<tr><td><code>conv_tol</code></td><td>正浮点数（默认 <code>1e-8</code>）</td><td>原生 <code>sawf_fit</code></td><td>子空间投影残差与局域化梯度收敛判据。</td></tr>
+<tr><td><code>frozen_min_ev</code> / <code>frozen_max_ev</code></td><td>浮点数，单位 eV（可选）</td><td>Python / 原生</td><td>内冻结窗能量上下界：落在该区间内的全部 Bloch 态精确保持在 Wannier 子空间中。</td></tr>
+<tr><td><code>outer_min_ev</code> / <code>outer_max_ev</code></td><td>浮点数，单位 eV（可选）</td><td>Python / 原生</td><td>外解缠窗能量上下界：仅该区间内的 Bloch 态参与构造 Wannier 子空间。</td></tr>
+<tr><td><code>frozen_bands_1based</code> / <code>outer_bands_1based</code></td><td>两个正整数 <code>b_start b_end</code>（如 <code>1 8</code>）</td><td>Python / 原生</td><td>按 1-based 能带序号精确指定冻结窗与外窗（与能量窗互斥），特别适合带隙大且导带能量随 k 点起伏剧烈的 2D 材料（如 bilayer hBN 6v2c）。</td></tr>
+<tr><td><code>energy_reference</code></td><td><code>as_exported_eV</code> 等</td><td>Python <code>fit_imported</code></td><td>声明原始 HDF5 中本征能量的参考零点，防止混用不同零点。</td></tr>
+<tr><td><code>localization_iterations</code></td><td>整数 <code>0..10000</code>（默认 <code>800</code>）</td><td>Python / 原生</td><td>MLWF 局域化最大迭代步数（<code>method = pwf</code> 时设为 <code>0</code>）。</td></tr>
+<tr><td><code>localization_solver</code></td><td><code>cg</code> | <code>graph_lbfgs10</code> | <code>chordal_lbfgs10</code></td><td>Python / 原生</td><td>MLWF 局域化求解器（共轭梯度、图 L-BFGS 或弦距 L-BFGS）。</td></tr>
+<tr><td><code>synchronization_sweeps</code></td><td>正整数（<code>&lt; localization_iterations</code>）</td><td>Python / 原生</td><td>局域化前的全局规范同步（gauge synchronization）扫描轮数，可避免陷入局部极小。</td></tr>
+<tr><td><code>select_projections</code> / <code>polar_projection_indices</code> / <code>source_projection_indices_1based</code></td><td>1-based 整数列表</td><td>Python / 原生</td><td>从原始 <code>AMN_all_projections</code> 中按序号选取试探轨道子集或极化投影索引。</td></tr>
+</tbody></table></div>
+
+<h3>8. <code>[wannier90]</code>、<code>[raw]</code> 与 <code>[bloch]</code> — 原始 DFT / W90 数据源</h3>
+<div class="table-scroll" role="region" tabindex="0" aria-label="wannier90 raw bloch 参数表"><table><thead><tr><th scope="col">节 / 参数名</th><th scope="col">类型 / 允许取值</th><th scope="col">适用版本</th><th scope="col">详细用法说明</th></tr></thead><tbody>
+<tr><td><code>[wannier90] seed</code></td><td>文件前缀路径（如 <code>/path/to/Pt</code>）</td><td>Python / 原生</td><td>Wannier90 文件共同前缀，自动读取 <code>seed.win</code>、<code>seed.eig</code>、<code>seed.amn</code>、<code>seed.mmn</code>（及可选 <code>seed.spn</code>）。</td></tr>
+<tr><td><code>[wannier90] spin_mode</code></td><td><code>none</code> | <code>spinor</code> | <code>up</code> | <code>down</code></td><td>Python / 原生</td><td>显式声明 W90 数据的自旋通道类型，并与 <code>.win</code> 中的 <code>spinors</code> 交叉核验。</td></tr>
+<tr><td><code>[wannier90] geometry</code></td><td><code>bulk</code> | <code>slab</code></td><td>Python / 原生</td><td>三维体相（<code>bulk</code>）或二维薄层（<code>slab</code>，自动排除跨越真空层的法向自链接）。</td></tr>
+<tr><td><code>[wannier90] include_spin</code> / <code>spn_formatted</code> / <code>spn_sha256</code></td><td>布尔 / 布尔 / SHA-256</td><td>原生</td><td>读取 <code>seed.spn</code> 并在 <code>fit_from_w90</code> 导出 <code>model.hdf5</code> 时写入物理 <code>spin_R</code> 数据集；<code>spn_formatted</code> 区分 ASCII 与 Fortran 二进制格式。</td></tr>
+<tr><td><code>[wannier90] scalar_xml</code> / <code>scalar_sha256</code></td><td>路径 / SHA-256</td><td>原生 / Python</td><td>标量自洽参考 XML 及其校验摘要（用于核对能级/电荷基准）。</td></tr>
+<tr><td><code>[raw] file</code> / <code>sha256</code> / <code>channel</code></td><td>路径 / SHA-256 / <code>none|up|down|spinor</code></td><td>原生</td><td><code>fit_from_raw</code> 与 <code>*_from_raw</code> 读取 VASP PAW 导出的 <code>worp_raw_matrices.hdf5</code> 及其自旋通道。</td></tr>
+<tr><td><code>[raw] pool</code> / <code>pool_sha256</code> / <code>compression</code> / <code>compression_sha256</code></td><td>路径 / SHA-256（可选）</td><td>原生</td><td>绑定轨道池与压缩映射文件及其完整性摘要。</td></tr>
+<tr><td><code>[bloch] source</code> / <code>file</code> / <code>sha256</code> / <code>wavecar</code> / <code>vasprun</code></td><td><code>w90|raw|vasp</code> 及路径/摘要</td><td>原生 <code>sawf_fit</code></td><td>为 SAWF 拟合指定 Bloch 态来源及对应哈希校验。</td></tr>
+</tbody></table></div>
+
+<h3>9. <code>[output]</code> — 输出文件、目录与防覆盖安全契约</h3>
+<div class="table-scroll" role="region" tabindex="0" aria-label="output 参数表"><table><thead><tr><th scope="col">参数名</th><th scope="col">类型 / 默认值</th><th scope="col">适用版本</th><th scope="col">详细用法说明</th></tr></thead><tbody>
+<tr><td><code>file</code></td><td>当前目录单段文件名（必填）</td><td>Python / 原生</td><td>主输出文件（如 <code>shg.csv</code>、<code>qg.npz</code>、<code>qg.csv</code>、<code>model_sym.hdf5</code>）。禁止包含 <code>/</code> 或 <code>..</code> 路径穿越；若目标文件已存在，程序默认拒绝覆盖以防破坏历史数据。</td></tr>
+<tr><td><code>audit</code></td><td>单段文件名（默认 <code>symmetry_audit.json</code>）</td><td>Python / 原生</td><td><code>symmetrize_model</code> 输出的完整 JSON 审计报告，记录空间群阶数、群平均前后协变残差、能带漂移 RMS 与 Wannier 中心漂移。</td></tr>
+<tr><td><code>checkpoint</code></td><td>单段文件名（可选）</td><td>原生 <code>sawf_fit</code></td><td>保存 SAWF 优化检查点。</td></tr>
+<tr><td><code>directory</code> / <code>sheet_normal</code> / <code>save_k</code></td><td>目录路径 / <code>x|y|z</code> / 布尔</td><td>Python 经典流</td><td>经典 TB 工作流输出目录、二维薄层法向轴（用于将体响应换算为二维片响应）及是否落盘逐 k 点贡献。</td></tr>
+</tbody></table></div>
+
+<h3>10. 专项与扩展配置节（<code>[bands]</code>、<code>[dos]</code>、<code>[jdos]</code>、<code>[spin]</code>、<code>[transitions]</code>、<code>[broadening]</code>、<code>[native]</code>、<code>[vasp]</code>、<code>[qe]</code>、<code>[cube]</code>、<code>[band_path]</code>、<code>[slice]</code>）</h3>
+<div class="table-scroll" role="region" tabindex="0" aria-label="扩展专项配置节参数表"><table><thead><tr><th scope="col">配置节</th><th scope="col">全部支持键</th><th scope="col">用途与取值说明</th></tr></thead><tbody>
+<tr><td><code>[bands]</code></td><td><code>outputs</code>, <code>points</code>, <code>points_sha256</code>, <code>mesh</code></td><td><code>outputs = energy</code>（可选加轨道权重）控制 <code>fit_imported</code> / <code>projected_bands</code> 的能带输出；<code>points</code> 与 <code>mesh</code> 指定插值点。</td></tr>
+<tr><td><code>[dos]</code> / <code>[jdos]</code></td><td><code>mesh</code>, <code>energy_ev</code>, <code>sigma_ev</code>, <code>spin_factor</code>, <code>fermi_ev</code>（仅 <code>jdos</code>）, <code>backend</code>（<code>cpu|cuda</code>）, <code>scalar_xml</code>, <code>scalar_sha256</code></td><td>Python <code>projected_dos</code> / <code>projected_jdos</code> 阶段专用参数，分别输出 <code>wannier_dos.csv</code>（含逐轨道 PDOS）与 <code>wannier_jdos.csv</code>。</td></tr>
+<tr><td><code>[spin]</code></td><td><code>seed</code>, <code>spn_sha256</code>, <code>degeneracy_ev</code>（<code>0 &lt; tol ≤ 1e-4</code>）, <code>outputs</code>（<code>spin_expectation</code>，可选 <code>orbital_spin</code>）</td><td><code>projected_spin</code> 与 <code>projected_spin_current</code> 阶段计算旋量能带自旋期望值、轨道分辨自旋及诊断自旋流矩阵元。</td></tr>
+<tr><td><code>[transitions]</code></td><td><code>file</code>, <code>nk</code>, <code>spin_factor</code>, <code>volume_ang3</code></td><td>原生 <code>jdos_from_transitions</code> / <code>linear_from_transitions</code> 直接从预计算跃迁表评估 JDOS 与线性介电谱（支持 CPU/CUDA）。</td></tr>
+<tr><td><code>[broadening]</code></td><td><code>spectral_type</code>（<code>gaussian|lorentzian</code>）, <code>spectral_width_ev</code>, <code>sc_denominator_ev</code>, <code>shg_damping_ev</code>, <code>shg_k_step</code>, <code>linear_damping_ev</code>, <code>degenerate_subspaces</code>, <code>degeneracy_tolerance_ev</code>, <code>tau_fs</code></td><td>Python 经典 TB 响应工作流（<code>sc</code>/<code>ic</code>/<code>shg</code>/<code>linear</code>）的展宽、注入流弛豫时间 τ（fs）与有限差分步长配置：<code>spectral_width_ev</code> 为主谱宽，<code>sc_denominator_ev</code> 为位移流中间态分母正则，<code>shg_damping_ev</code> 与 <code>shg_k_step</code> 为有限差分 SHG 阻尼与 k 步长，<code>linear_damping_ev</code> 为线性光学阻尼，<code>degenerate_subspaces</code> 与 <code>degeneracy_tolerance_ev</code> 控制简并子空间阈值。</td></tr>
+<tr><td><code>[band_path]</code></td><td><code>vertices</code>, <code>points_per_segment</code></td><td>高对称能带路径配置：<code>vertices</code> 用分号分隔各高对称点（如 <code>G 0 0 0; X 0.5 0 0.5; L 0.5 0.5 0.5</code>），<code>points_per_segment</code> 指定每段插值点数。</td></tr>
+<tr><td><code>[slice]</code></td><td><code>origin</code>, <code>vector_u</code>, <code>vector_v</code>, <code>shape</code>, <code>bands</code>, <code>transition</code>, <code>endpoint</code>, <code>optical_zero_tolerance</code></td><td>倒空间二维切面量子几何与跃迁诊断：由 <code>origin</code> 与基矢 <code>vector_u</code>、<code>vector_v</code> 张成 <code>shape</code> 网格；<code>bands</code> 指定能带序号，<code>transition</code> 指定价/导带跃迁对，<code>endpoint</code> 控制是否包含边界点，<code>optical_zero_tolerance</code> 过滤零光学矩阵元。</td></tr>
+<tr><td><code>[point]</code> / <code>[field]</code></td><td><code>k_fractional</code>；<code>components</code></td><td>单点诊断（<code>[point] k_fractional = kx ky kz</code>）与外场张量缩并分量（<code>[field] components = xyz ...</code>）。</td></tr>
+<tr><td><code>[native]</code> &amp; <code>[vasp]</code></td><td><code>wavecar</code>, <code>wavecar_sha256</code>, <code>vasprun</code>, <code>xml_sha256</code>, <code>waveder</code>, <code>poscar</code>, <code>potcar</code>, <code>outcar</code>, <code>hdf5</code>, <code>energy_tolerance_ev</code>, <code>occupation_tolerance</code>, <code>k_tolerance</code>, <code>lattice_tolerance_a</code>, <code>directory</code></td><td>VASP <code>WAVECAR</code> / <code>vasprun.xml</code> / <code>WAVEDER</code> / <code>PROCAR</code> 诊断、原始 PAW 准备与跨文件一致性校验（<code>wavecar_eig</code>、<code>native_eig</code>、<code>prepare_vasp_paw</code>、<code>vasp_orbital_reference</code>）；四项 <code>*_tolerance*</code> 键分别设定能级（eV）、占据数、k 点坐标与晶格常数（Å）的严格核对阈值。</td></tr>
+<tr><td><code>[qe]</code> / <code>[cube]</code> / <code>[reference]</code></td><td><code>save_directory</code>, <code>manifest</code>, <code>manifest_sha256</code>, <code>points_per_cell</code>, <code>cells</code>, <code>orbital</code>, <code>component</code>, <code>xml_sha256</code>, <code>charge_sha256</code>, <code>momentum</code>, <code>momentum_sha256</code>, <code>transition_ev</code></td><td>Quantum ESPRESSO 模守恒赝势（NC）实空间轨道 <code>.cube</code> 导出与速度矩阵元独立验证（<code>projected_cube</code>、<code>projected_velocity</code>、<code>validate_qe_velocity</code>）：<code>save_directory</code> 为 QE <code>.save</code> 目录，<code>points_per_cell</code> / <code>cells</code> / <code>orbital</code> / <code>component</code> 控制 <code>.cube</code> 网格与导出轨道分量，<code>momentum</code> / <code>transition_ev</code> 绑定独立动量参考矩阵。</td></tr>
 </tbody></table></div>
 </section>
 
 <section aria-labelledby="outputs">
 <h2 id="outputs">能带、几何与非线性响应</h2>
 <h3>1. 非阿贝尔 Sipe-Shkrebtii / Wang-Liu-Yates SHG &amp; χ<sup>(2)</sup></h3>
-<p><code>shg_ssg_from_model</code> 在长度规范下采用完整的非阿贝尔简并协变导数（$A^{\text{deg}}$、$H^{\text{deg}}$ 矩阵对易子，全面免疫 Kramers 及晶体高对称点简并子空间酉旋转），独立计算 7 项贡献并同步输出全部 27 个复张量分量的 $\sigma^{(2)}$（<code>A/V²</code>）与 $\chi^{(2)}$（<code>pm/V</code>）。</p>
+<p><code>shg_ssg_from_model</code> 在长度规范下采用完整的非阿贝尔简并协变导数（<i>A</i><sup>deg</sup>、<i>H</i><sup>deg</sup> 矩阵对易子，全面免疫 Kramers 及晶体高对称点简并子空间酉旋转），独立计算 7 项贡献并同步输出全部 27 个复张量分量的 σ<sup>(2)</sup>（<code>A/V²</code>）与 χ<sup>(2)</sup>（<code>pm/V</code>）。</p>
 <pre><code>[pipeline]
 stage = shg_ssg_from_model
 [model]
@@ -135,10 +266,10 @@ workers = 8
 file = shg.csv</code></pre>
 
 <h3>2. 量子几何（<code>quantum_geometry</code>）</h3>
-<p>在任意 k 网格或路径点上计算占据态贝里曲率 $\Omega^{ab}(k) = -2\,\mathrm{Im}\,Q_{ab}(k)$（Å²，严格反对称）、Fubini-Study 量子度规 $g_{ab}(k) = \mathrm{Re}\,Q_{ab}(k)$（Å²，对称半正定）以及 VBM→CBM 位移矢量 $R^{a;b}(k)$（Å）。在中心反演对称的 Si 上贝里曲率实测归零至 <code>2.45×10⁻¹⁴ Å²</code>。</p>
+<p>在任意 k 网格或路径点上计算占据态贝里曲率 Ω<sup><i>ab</i></sup>(<i>k</i>) = −2 Im <i>Q<sub>ab</sub></i>(<i>k</i>)（Å²，严格反对称）、Fubini-Study 量子度规 <i>g<sub>ab</sub></i>(<i>k</i>) = Re <i>Q<sub>ab</sub></i>(<i>k</i>)（Å²，对称半正定）以及 VBM→CBM 位移矢量 <i>R<sup>a;b</sup></i>(<i>k</i>)（Å）。在中心反演对称的 Si 上贝里曲率实测归零至 <code>2.45×10⁻¹⁴ Å²</code>。</p>
 
 <h3>3. 规范不变轨道分辨光电流（<code>orbital_photocurrent</code>）与自旋光电流（<code>spin_photocurrent</code>）</h3>
-<p>定义广义流算符 $J^{a,[O]} = \frac{1}{2}\{v^a, O\}$ 并采用简并块投影迹公式：当 $O = P_\ell$（局域轨道投影算符）时，给出完全规范不变的轨道分辨线性电导、位移流与注入流，在 GaAs SOC 上实测严格满足求和定则 $\sum_\ell J^{(\ell)} = J_{\text{total}}$ 至 <strong>2.0×10<sup>−19</sup> A/V²</strong>（位移流）与 <strong>4.9×10<sup>−16</sup></strong> 相对误差（线性）；当 $O = S^s$（来自物理 <code>spin_R</code> 数据集）时，给出自旋位移流与自旋注入流，并同步输出 $O = I$ 电荷参考通道。</p>
+<p>定义广义流算符 <i>J</i><sup><i>a</i>,[<i>O</i>]</sup> = ½ {<i>v<sup>a</sup></i>, <i>O</i>} 并采用简并块投影迹公式：当 <i>O</i> = <i>P<sub>ℓ</sub></i>（局域轨道投影算符）时，给出完全规范不变的轨道分辨线性电导、位移流与注入流，在 GaAs SOC 上实测严格满足求和定则 ∑<sub><i>ℓ</i></sub> <i>J</i><sup>(<i>ℓ</i>)</sup> = <i>J</i><sub>total</sub> 至 <strong>2.0×10<sup>−19</sup> A/V²</strong>（位移流）与 <strong>4.9×10<sup>−16</sup></strong> 相对误差（线性）；当 <i>O</i> = <i>S<sup>s</sup></i>（来自物理 <code>spin_R</code> 数据集）时，给出自旋位移流与自旋注入流，并同步输出 <i>O</i> = <i>I</i> 电荷参考通道。</p>
 </section>
 
 <section aria-labelledby="benchmarks">
@@ -146,7 +277,7 @@ file = shg.csv</code></pre>
 <p>以下基准数据全部在 <code>master</code> 集群（CPU 8 核并行 + NVIDIA GeForce RTX 4070 12 GB）通过 PBS 作业实测获得（作业号 <code>8964.master</code>，<code>Exit_status = 0</code>；GaAs SOC 独立参考 WannierNLQG 1.1.1 来自 PBS <code>8436</code>）。</p>
 
 <h3>1. 独立参考精度与加速对比（GaAs SOC 12×12×12 SHG）</h3>
-<div class="table-scroll" role="region" tabindex="0" aria-label="GaAs SOC SHG 对比 WannierNLQG"><table><thead><tr><th scope="col">程序与后端</th><th scope="col">总耗时 (s)</th><th scope="col">相对 NLQG 加速</th><th scope="col">$\sigma_{xyz}$ 相对 $L_2$ 误差</th><th scope="col">$\chi_{xyz}$ 相对 $L_2$ 误差</th></tr></thead><tbody>
+<div class="table-scroll" role="region" tabindex="0" aria-label="GaAs SOC SHG 对比 WannierNLQG"><table><thead><tr><th scope="col">程序与后端</th><th scope="col">总耗时 (s)</th><th scope="col">相对 NLQG 加速</th><th scope="col">σ<sub><i>xyz</i></sub> 相对 L<sub>2</sub> 误差</th><th scope="col">χ<sub><i>xyz</i></sub> 相对 L<sub>2</sub> 误差</th></tr></thead><tbody>
 <tr><td>WannierNLQG 1.1.1（Julia 独立参考）</td><td>15.00</td><td>1.00×</td><td>基准</td><td>基准</td></tr>
 <tr><td>WORP Python 8T CPU（<code>0.5.0.dev46+full366</code>）</td><td>3.62</td><td>4.14×</td><td>0.78%</td><td>1.36%</td></tr>
 <tr><td>WORP Python RTX 4070 CUDA</td><td>2.72</td><td>5.51×</td><td>0.78%</td><td>1.36%</td></tr>
@@ -190,7 +321,7 @@ file = shg.csv</code></pre>
 <tr><td><code>CUDA device or NVRTC unavailable</code></td><td>检查 <code>CUDA_VISIBLE_DEVICES</code>、<code>LD_LIBRARY_PATH</code> 中的 <code>libnvrtc.so.12</code> / <code>libcublas.so.12</code> 及是否申请了 <code>ngpus=1</code> 队列节点；WORP 严格禁止静默回退 CPU。</td></tr>
 <tr><td><code>spin_photocurrent requires spin_R</code></td><td>目标 <code>model.hdf5</code> 缺少物理自旋算符；需在 <code>fit_from_w90</code> 阶段配齐 <code>.spn</code> 导出 <code>spin_R</code>。</td></tr>
 <tr><td><code>Wannier center not closed under space group</code></td><td>核对 <code>[structure] atoms_frac</code> 原点设定与 <code>model.hdf5</code> 的 Wannier 中心是否同源，以及 SOC 模型是否开启 <code>spinor = true</code>。</td></tr>
-<tr><td>OpenMP 多核加速不明显</td><td>务必设置 <code>MKL_THREADING_LAYER=SEQUENTIAL</code> 与 <code>MKL_NUM_THREADS=1</code>，防止嵌套 BLAS 与 OpenMP 争抢核心。</td></tr>
+<tr><td>OpenMP 多核加速不明显</td><td>在 <code>worp.in</code> 中设置 <code>workers = N</code> 启用外层多核并行，同时在环境中设置 <code>MKL_THREADING_LAYER=SEQUENTIAL</code> 与 <code>MKL_NUM_THREADS=1</code>，避免内层 MKL 二次开线程造成 N×N 线程超订。</td></tr>
 </tbody></table></div>
 </section>
 
@@ -208,5 +339,5 @@ file = shg.csv</code></pre>
 
 <footer>WORP 文档 · Python 0.5.0.dev46+full366 / Native C++17 0.0.29-rc367</footer>
 </main>
-<aside class="toc"><nav aria-labelledby="toc-title"><h2 class="label" id="toc-title">本页目录</h2><div class="toc-scroll"><ul><li><a href="#intro">简介与架构</a></li><li><a href="#workflow">计算流程</a></li><li><a href="#install">安装、编译与并行</a></li><li><a href="#inputs">输入、矩阵与文件约定</a></li><li><a href="#symmetry">两阶段对称化与 SAWF</a></li><li><a href="#config">worp.in 完整参数参考</a></li><li><a href="#outputs">能带、几何与非线性响应</a></li><li><a href="#benchmarks">10 材料精度与性能基准</a></li><li><a href="#editions">Python 与原生版对照</a></li><li><a href="#troubleshoot">排错与复现规范</a></li><li><a href="#validation">验证状态与边界说明</a></li></ul></div></nav></aside>
+<aside class="toc"><nav aria-labelledby="toc-title"><h2 class="label" id="toc-title">本页目录</h2><div class="toc-scroll"><ul><li><a href="#intro">简介与架构</a></li><li><a href="#workflow">计算流程</a></li><li><a href="#install">安装、编译与并行</a></li><li><a href="#inputs">输入、矩阵与文件约定</a></li><li><a href="#symmetry">两阶段对称化与 SAWF</a></li><li><a href="#config">worp.in 完整参数手册</a></li><li><a href="#outputs">能带、几何与非线性响应</a></li><li><a href="#benchmarks">10 材料精度与性能基准</a></li><li><a href="#editions">Python 与原生版对照</a></li><li><a href="#troubleshoot">排错与复现规范</a></li><li><a href="#validation">验证状态与边界说明</a></li></ul></div></nav></aside>
 </div><script src="./docs.js" defer></script></body></html>
