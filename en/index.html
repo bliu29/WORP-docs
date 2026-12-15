@@ -114,6 +114,25 @@ audit = gaas_audit.json</code></pre>
 <tr><td><code>[tasks] sc_backend</code><br><code>ic_backend</code><br><code>shg_backend</code></td><td><code>python</code> | <code>native</code> (default <code>python</code>)</td><td>Python classic</td><td>Explicitly locks the solver implementation for SC / IC / SHG in the classic TB workflow.</td></tr>
 <tr><td><code>[tasks] combine_spins</code></td><td><code>true</code> | <code>false</code> (default <code>false</code>)</td><td>Python classic</td><td>Combines collinear spin-up and spin-down responses automatically when both <code>up_tb</code> and <code>down_tb</code> are provided.</td></tr>
 </tbody></table></div>
+<div class="example-block"><div class="example-title">worp.in Example · [pipeline] &amp; [tasks]</div><pre><code># Style A: Unified pipeline selector (Python &amp; Native)
+[pipeline]
+stage = shg_from_model
+method = ssg                              # Routes to non-Abelian Sipe-Shkrebtii SHG engine
+# For projected_* postprocessing stages, also pin the projected model &amp; fit config:
+# stage = projected_dos
+# method = mlwf
+# data = worp_projected_model.hdf5
+# sha256 = &lt;64-char-lowercase-hex-sha256&gt;
+# fit = fit_worp.in
+# fit_sha256 = &lt;64-char-lowercase-hex-sha256&gt;
+
+# Style B: Native or Python classic multi-task selector (alternative to [pipeline])
+# [tasks]
+# calculate = sc, ic, linear              # Native single task e.g. shg_ssg_from_model / fit_from_w90
+# sc_backend = python
+# ic_backend = python
+# shg_backend = python
+# combine_spins = true</code></pre></div>
 
 <h3 id="cfg-compute">2. <code>[compute]</code> — Parallel Threads &amp; CPU/CUDA Hardware Backends</h3>
 <div class="table-scroll" role="region" tabindex="0" aria-label="compute parameters"><table class="param-table"><thead><tr><th scope="col">Key</th><th scope="col">Type / Allowed Values (Default)</th><th scope="col">Editions</th><th scope="col">Detailed Usage</th></tr></thead><tbody>
@@ -124,6 +143,21 @@ audit = gaas_audit.json</code></pre>
 <tr><td><code>k_batch</code></td><td>positive integer (default <code>1</code>)</td><td>Python classic</td><td>Number of <i>k</i>-points batched per GPU kernel launch in the classic TB workflow.</td></tr>
 <tr><td><code>shg_workers</code></td><td>positive integer (default <code>1</code>)</td><td>Python classic</td><td>CPU worker count for the classic finite-difference SHG module.</td></tr>
 </tbody></table></div>
+<div class="example-block"><div class="example-title">worp.in Example · [compute] (Multi-Core CPU OpenMP &amp; CUDA GPU)</div><pre><code># Example 1: Multi-core CPU (export MKL_THREADING_LAYER=SEQUENTIAL before running Native)
+[compute]
+backend = cpu
+workers = 8
+
+# Example 2: NVIDIA CUDA GPU (zero silent fallback; Python CUDA requires workers = 1)
+# [compute]
+# backend = cuda
+# workers = 1
+# use_gpu = true                          # Keys below apply to Python classic TB workflow
+# cuda_device = 0
+# device = cuda:0
+# precision = float64
+# k_batch = 64
+# shg_workers = 4</code></pre></div>
 
 <h3 id="cfg-model">3. <code>[model]</code> — Model Files, Fermi Level &amp; Spin Conventions</h3>
 <div class="table-scroll" role="region" tabindex="0" aria-label="model parameters"><table class="param-table"><thead><tr><th scope="col">Key</th><th scope="col">Type / Allowed Values (Default)</th><th scope="col">Editions</th><th scope="col">Detailed Usage</th></tr></thead><tbody>
@@ -139,6 +173,25 @@ audit = gaas_audit.json</code></pre>
 <tr><td><code>position_convention</code></td><td><code>convention_ii</code> | <code>convention_i</code></td><td>Python classic</td><td>Fourier phase convention for Wannier position matrix elements (defaults to standard Wannier90/NLQG Convention II).</td></tr>
 <tr><td><code>ws_distance</code></td><td><code>true</code> | <code>false</code></td><td>Python classic</td><td>Enables Wigner-Seitz minimal-distance shift corrections from <code>_wsvec.dat</code>.</td></tr>
 </tbody></table></div>
+<div class="example-block"><div class="example-title">worp.in Example · [model] (Canonical HDF5 &amp; Classic Wannier90 TB)</div><pre><code># Example 1: Canonical HDF5 model (recommended for Python &amp; Native)
+[model]
+file = gaas_soc_model.hdf5
+sha256 = &lt;64-char-lowercase-hex-sha256&gt;
+fermi_ev = 7.9366
+spin_factor = 1                           # 1 for SOC spinor or single collinear channel; 2 for spin-degenerate
+
+# Example 2: Python classic collinear Wannier90 _tb.dat workflow
+# [model]
+# source = wannier90
+# spin_mode = collinear                   # nonmagnetic | soc | collinear
+# up_tb = v2se2o_up_tb.dat
+# up_wsvec = v2se2o_up_wsvec.dat
+# down_tb = v2se2o_dn_tb.dat
+# down_wsvec = v2se2o_dn_wsvec.dat
+# spin_axis_cartesian = 0 0 1
+# position_convention = convention_ii
+# ws_distance = true
+# fermi_ev = 2.1500</code></pre></div>
 
 <h3 id="cfg-sampling">4. <code>[sampling]</code> — <i>k</i>-Mesh, Energy/Photon Grids, Broadening &amp; Regularization</h3>
 <div class="table-scroll" role="region" tabindex="0" aria-label="sampling parameters"><table class="param-table"><thead><tr><th scope="col">Key</th><th scope="col">Type / Allowed Values (Default)</th><th scope="col">Editions</th><th scope="col">Detailed Usage</th></tr></thead><tbody>
@@ -160,6 +213,29 @@ audit = gaas_audit.json</code></pre>
 <tr><td><code>degenerate_subspaces</code></td><td><code>true</code> | <code>false</code></td><td>Native <code>scic_from_model</code></td><td>Guard flag for the native isolated-band <code>scic_from_model</code> kernel; refuses degenerate <i>k</i>-points explicitly by default to prevent misuse.</td></tr>
 <tr><td><code>method</code></td><td><code>ssg</code> (optional)</td><td>Python / Native</td><td>Equivalent to <code>[pipeline] method = ssg</code> to select the Sipe-Shkrebtii engine under <code>shg_from_model</code>.</td></tr>
 </tbody></table></div>
+<div class="example-block"><div class="example-title">worp.in Example · [sampling] (SHG-SSG / Photocurrent / DOS Grids)</div><pre><code># Example 1: Non-Abelian Sipe-Shkrebtii SHG &amp; χ(2) sampling
+[sampling]
+mesh = 12 12 12                           # Use 18 18 1 for 2D slabs (hBN, V2Se2O)
+mesh_shift = 0.0 0.0 0.0
+photon_energy_ev = 0.2 4.2 0.1
+broadening_ev = 0.075
+low_frequency_broadening_ev = 0.075
+broadening_type = lorentzian              # spin/orbital photocurrent defaults to gaussian
+intermediate_regularization_ev = 0.04     # Set 0.0 to test exact point-group cancellation
+eta_correction = true
+degeneracy_threshold_ev = 1e-4
+temperature_k = 0.0                       # Set &gt; 0 (e.g. 300.0 K) for metallic intraband/BCD terms
+method = ssg
+
+# Example 2: Additional stage-specific keys (select according to stage)
+# points = kpath_points.txt               # Mutually exclusive with mesh
+# points_sha256 = &lt;64-char-lowercase-hex-sha256&gt;
+# energy_ev = -8.0 8.0 0.05               # Electronic energy grid for DOS / PDOS
+# sigma_ev = 0.05                         # Gaussian width for DOS / JDOS
+# damping_ev = 0.05                       # Damping for linear optics / SCIC
+# eta1_ev = 0.05                          # Legacy periodic_shg fundamental damping
+# eta2_ev = 0.05                          # Legacy periodic_shg 2w damping
+# degenerate_subspaces = false            # Guard for native isolated-band scic_from_model</code></pre></div>
 
 <h3 id="cfg-symmetry">5. <code>[structure]</code> &amp; <code>[symmetry]</code> — Crystal/Magnetic Space-Group Symmetrization &amp; SAWF</h3>
 <div class="table-scroll" role="region" tabindex="0" aria-label="structure and symmetry parameters"><table class="param-table"><thead><tr><th scope="col">Section / Key</th><th scope="col">Type / Allowed Values (Default)</th><th scope="col">Editions</th><th scope="col">Detailed Usage</th></tr></thead><tbody>
@@ -179,11 +255,64 @@ audit = gaas_audit.json</code></pre>
 <tr><td><code>[symmetry] block_gap</code><br><code>unitarity_tol</code></td><td>floats (default <code>1e-3</code> / <code>1e-6</code>)</td><td>Native <code>sawf_fit</code></td><td>Irrep block-splitting gap threshold and unitarity acceptance tolerance for SAWF fitting.</td></tr>
 <tr><td><code>[symmetry] group_average</code><br><code>check_physical_spin</code></td><td><code>true</code> | <code>false</code></td><td>Native</td><td>Toggles real-space group averaging and enforces physical <code>spin_R</code> covariance auditing when spin operators are present.</td></tr>
 </tbody></table></div>
+<div class="example-block"><div class="example-title">worp.in Example · [structure] &amp; [symmetry] (Symmetrization &amp; SAWF)</div><pre><code># Example 1: GaAs SOC displaced bond-center MLWF two-stage symmetrization
+[pipeline]
+stage = symmetrize_model
+[model]
+file = gaas_soc_raw.hdf5
+sha256 = &lt;64-char-lowercase-hex-sha256&gt;
+[structure]
+atoms_frac = Ga 0.0 0.0 0.0; As 0.25 0.25 0.25
+# Alternatively: poscar = POSCAR or win = gaas.win
+[symmetry]
+spinor = true
+time_reversal = true
+symprec = 1e-4
+representation = bond_centers
+spin_order = interleaved
+center_tol = 0.03
+max_pre_residual_ev = 1.0
+group_average = true
+check_physical_spin = true
+[output]
+file = gaas_soc_sym.hdf5
+audit = gaas_sym_audit.json
+
+# Example 2: Magnetic space group &amp; orbital/SAWF representation keys
+# [structure]
+# atoms_frac = Fe 0.0 0.0 0.0
+# magnetic_moments = 0.0 0.0 2.2
+# # For cif_to_poscar: cif = struct.cif / sha256 = &lt;SHA256&gt; / species_order = Ga As
+# [symmetry]
+# representation = orbitals
+# projections = Fe:s;p;d
+# block_gap = 1e-3
+# unitarity_tol = 1e-6</code></pre></div>
 
 <h3 id="cfg-orbital">6. <code>[orbital]</code> — Gauge-Invariant Orbital-Resolved Photocurrents</h3>
 <div class="table-scroll" role="region" tabindex="0" aria-label="orbital parameters"><table class="param-table"><thead><tr><th scope="col">Key</th><th scope="col">Type / Format</th><th scope="col">Editions</th><th scope="col">Detailed Usage</th></tr></thead><tbody>
 <tr><td><code>groups</code></td><td>semicolon-separated 0-based Wannier index groups (required)</td><td>Python / Native</td><td>Example: <code class="expr">0 1 2 3 4 5 6 7; 8 9 10 11 12 13 14 15</code> (splitting GaAs SOC's 16 orbitals into Ga vs As). Enforces a strict disjoint complete partition of <code>0..nw-1</code> and outputs <code>total</code>, each <code>group_i</code> channel, and a machine-precision <code>sum_rule_audit</code>.</td></tr>
 </tbody></table></div>
+<div class="example-block"><div class="example-title">worp.in Example · [orbital] (GaAs SOC 16-Orbital Ga/As Partition)</div><pre><code>[pipeline]
+stage = orbital_photocurrent
+[model]
+file = gaas_soc_model.hdf5
+sha256 = &lt;64-char-lowercase-hex-sha256&gt;
+fermi_ev = 7.9366
+spin_factor = 1
+[orbital]
+groups = 0 1 2 3 4 5 6 7; 8 9 10 11 12 13 14 15
+[sampling]
+mesh = 12 12 12
+photon_energy_ev = 1.0 4.0 0.1
+broadening_ev = 0.05
+broadening_type = gaussian
+degeneracy_threshold_ev = 1e-4
+[compute]
+backend = cuda
+workers = 1
+[output]
+file = gaas_orbital_pc.npz</code></pre></div>
 
 <h3 id="cfg-wannier">7. <code>[wannier]</code> — Constrained Grassmann Disentanglement &amp; MLWF Localization</h3>
 <div class="table-scroll" role="region" tabindex="0" aria-label="wannier parameters"><table class="param-table"><thead><tr><th scope="col">Key</th><th scope="col">Type / Allowed Values (Default)</th><th scope="col">Editions</th><th scope="col">Detailed Usage</th></tr></thead><tbody>
@@ -202,6 +331,35 @@ audit = gaas_audit.json</code></pre>
 <tr><td><code>synchronization_sweeps</code></td><td>positive integer (<code>&lt; localization_iterations</code>)</td><td>Python / Native</td><td>Global gauge-synchronization sweeps before localization to avoid poor local minima.</td></tr>
 <tr><td><code>select_projections</code><br><code>polar_projection_indices</code><br><code>source_projection_indices_1based</code></td><td>1-based integer lists</td><td>Python / Native</td><td>Selects a subset of trial orbitals or polar projection indices from raw <code>AMN_all_projections</code>.</td></tr>
 </tbody></table></div>
+<div class="example-block"><div class="example-title">worp.in Example · [wannier] (Grassmann L-BFGS Disentanglement &amp; MLWF)</div><pre><code>[tasks]
+calculate = fit_from_w90
+[wannier90]
+seed = ./Pt_soc
+spin_mode = spinor
+geometry = bulk
+[wannier]
+num_wann = 18
+method = both                             # pwf | mlwf | both
+subspace_optimizer = lbfgs                # lbfgs | grassmann_cg | diis | relax
+subspace_iterations = 600
+# subspace_relaxation = 0.8               # Used only when subspace_optimizer = relax
+conv_tol = 1e-8
+frozen_min_ev = -2.0
+frozen_max_ev = 11.5
+outer_min_ev = -6.0
+outer_max_ev = 22.0
+# For 2D slabs (e.g., bilayer hBN 6v2c), prefer exact 1-based band-index windows:
+# frozen_bands_1based = 1 8
+# outer_bands_1based = 1 16
+# energy_reference = as_exported_eV       # Energy zero declaration for Python fit_imported
+localization_iterations = 800
+localization_solver = chordal_lbfgs10     # cg | graph_lbfgs10 | chordal_lbfgs10
+synchronization_sweeps = 20
+# select_projections = 1 2 3 4 5 6 7 8    # Optional 1-based trial-projection subset
+# polar_projection_indices = 1 2 3 4
+# source_projection_indices_1based = 1 2 3 4 5 6 7 8
+[output]
+file = pt_soc_model.hdf5</code></pre></div>
 
 <h3 id="cfg-sources">8. <code>[wannier90]</code>, <code>[raw]</code> &amp; <code>[bloch]</code> — Raw DFT / Wannier90 Data Sources</h3>
 <div class="table-scroll" role="region" tabindex="0" aria-label="wannier90 raw bloch parameters"><table class="param-table"><thead><tr><th scope="col">Section / Key</th><th scope="col">Type / Allowed Values</th><th scope="col">Editions</th><th scope="col">Detailed Usage</th></tr></thead><tbody>
@@ -214,6 +372,40 @@ audit = gaas_audit.json</code></pre>
 <tr><td><code>[raw] pool</code><br><code>pool_sha256</code><br><code>compression</code><br><code>compression_sha256</code></td><td>path / SHA-256 (optional)</td><td>Native</td><td>Pins orbital-pool and compression-map files with mandatory SHA-256 checks.</td></tr>
 <tr><td><code>[bloch] source</code><br><code>file</code><br><code>sha256</code><br><code>wavecar</code><br><code>vasprun</code></td><td><code>w90|raw|vasp</code> + paths/digests</td><td>Native <code>sawf_fit</code></td><td>Specifies Bloch-state source and integrity hashes for SAWF fitting.</td></tr>
 </tbody></table></div>
+<div class="example-block"><div class="example-title">worp.in Example · [wannier90], [raw] &amp; [bloch] Data Sources</div><pre><code># Example 1: Fit canonical model.hdf5 from Wannier90 (with physical spin .spn)
+[tasks]
+calculate = fit_from_w90
+[wannier90]
+seed = ./gaas_soc
+spin_mode = spinor                        # none | spinor | up | down
+geometry = bulk                           # bulk | slab
+include_spin = true
+spn_formatted = false
+spn_sha256 = &lt;64-char-lowercase-hex-sha256&gt;
+scalar_xml = ./vasprun_scf.xml
+scalar_sha256 = &lt;64-char-lowercase-hex-sha256&gt;
+
+# Example 2: Fit from VASP PAW exported raw HDF5 matrices
+# [tasks]
+# calculate = fit_from_raw
+# [raw]
+# file = worp_raw_matrices.hdf5
+# sha256 = &lt;64-char-lowercase-hex-sha256&gt;
+# channel = spinor                        # none | up | down | spinor
+# pool = orbital_pool.json
+# pool_sha256 = &lt;64-char-lowercase-hex-sha256&gt;
+# compression = compression_map.json
+# compression_sha256 = &lt;64-char-lowercase-hex-sha256&gt;
+
+# Example 3: Bloch-state source for sawf_fit
+# [bloch]
+# source = w90                            # w90 | raw | vasp
+# file = worp_raw_matrices.hdf5
+# sha256 = &lt;64-char-lowercase-hex-sha256&gt;
+# wavecar = WAVECAR
+# wavecar_sha256 = &lt;64-char-lowercase-hex-sha256&gt;
+# vasprun = vasprun.xml
+# vasprun_sha256 = &lt;64-char-lowercase-hex-sha256&gt;</code></pre></div>
 
 <h3 id="cfg-output">9. <code>[output]</code> — Output Files, Directories &amp; Overwrite Protection</h3>
 <div class="table-scroll" role="region" tabindex="0" aria-label="output parameters"><table class="param-table"><thead><tr><th scope="col">Key</th><th scope="col">Type / Default</th><th scope="col">Editions</th><th scope="col">Detailed Usage</th></tr></thead><tbody>
@@ -222,6 +414,17 @@ audit = gaas_audit.json</code></pre>
 <tr><td><code>checkpoint</code></td><td>single-segment filename (optional)</td><td>Native <code>sawf_fit</code></td><td>Saves SAWF optimization checkpoints.</td></tr>
 <tr><td><code>directory</code><br><code>sheet_normal</code><br><code>save_k</code></td><td>directory path / <code>x|y|z</code> / bool</td><td>Python classic</td><td>Output folder, 2D slab normal axis (for converting bulk to sheet optical conductivity), and per-<i>k</i> diagnostic dump toggle.</td></tr>
 </tbody></table></div>
+<div class="example-block"><div class="example-title">worp.in Example · [output] (Files, Audit JSON &amp; 2D Sheet Normal)</div><pre><code># Canonical pipeline output (single-segment filename in cwd; overwrite refused by default)
+[output]
+file = gaas_shg.csv
+audit = gaas_symmetry_audit.json          # Audit JSON from symmetrize_model
+# checkpoint = sawf_checkpoint.hdf5       # Optimization checkpoint for sawf_fit
+
+# Python classic TB response output options
+# [output]
+# directory = ./results_hbn
+# sheet_normal = z                        # 2D slab normal axis (x | y | z) for sheet conductivity
+# save_k = false                          # Set true to dump per-k contributions</code></pre></div>
 
 <h3 id="cfg-specialized">10. Specialized &amp; Extended Sections (<code>[bands]</code>, <code>[dos]</code>, <code>[jdos]</code>, <code>[spin]</code>, <code>[transitions]</code>, <code>[broadening]</code>, <code>[band_path]</code>, <code>[slice]</code>, <code>[point]</code>, <code>[field]</code>, <code>[native]</code>, <code>[vasp]</code>, <code>[qe]</code>, <code>[cube]</code>, <code>[reference]</code>)</h3>
 <div class="table-scroll" role="region" tabindex="0" aria-label="specialized sections parameters"><table class="spec-table"><thead><tr><th scope="col">Section</th><th scope="col">All Supported Keys</th><th scope="col">Usage &amp; Semantics</th></tr></thead><tbody>
@@ -236,6 +439,109 @@ audit = gaas_audit.json</code></pre>
 <tr><td><code>[native]</code> &amp; <code>[vasp]</code></td><td><code>wavecar</code>, <code>wavecar_sha256</code>, <code>vasprun</code>, <code>xml_sha256</code>, <code>waveder</code>, <code>poscar</code>, <code>potcar</code>, <code>outcar</code>, <code>hdf5</code>, <code>energy_tolerance_ev</code>, <code>occupation_tolerance</code>, <code>k_tolerance</code>, <code>lattice_tolerance_a</code>, <code>directory</code></td><td>VASP <code>WAVECAR</code> / <code>vasprun.xml</code> / <code>WAVEDER</code> / <code>PROCAR</code> ingestion, PAW raw preparation, and cross-file validation (<code>wavecar_eig</code>, <code>native_eig</code>, <code>prepare_vasp_paw</code>, <code>vasp_orbital_reference</code>); the four <code>*_tolerance*</code> keys set strict energy (eV), occupation, <i>k</i>-point, and lattice (Å) tolerances.</td></tr>
 <tr><td><code>[qe]</code> / <code>[cube]</code> / <code>[reference]</code></td><td><code>save_directory</code>, <code>manifest</code>, <code>manifest_sha256</code>, <code>points_per_cell</code>, <code>cells</code>, <code>orbital</code>, <code>component</code>, <code>xml_sha256</code>, <code>charge_sha256</code>, <code>momentum</code>, <code>momentum_sha256</code>, <code>transition_ev</code></td><td>Quantum ESPRESSO norm-conserving real-space <code>.cube</code> orbital export and independent velocity-matrix validation (<code>projected_cube</code>, <code>projected_velocity</code>, <code>validate_qe_velocity</code>).</td></tr>
 </tbody></table></div>
+<div class="example-block"><div class="example-title">worp.in Example · Specialized &amp; Extended Sections</div><pre><code># 1) projected_bands / projected_dos / projected_jdos / projected_spin
+[bands]
+outputs = energy
+mesh = 12 12 12
+# points = kpath.txt
+# points_sha256 = &lt;SHA256&gt;
+
+[dos]
+mesh = 16 16 16
+energy_ev = -10.0 10.0 0.05
+sigma_ev = 0.05
+spin_factor = 1
+backend = cpu
+
+[jdos]
+mesh = 16 16 16
+energy_ev = 0.0 6.0 0.05
+sigma_ev = 0.05
+spin_factor = 1
+fermi_ev = 7.9366
+backend = cuda
+
+[spin]
+seed = ./gaas_soc
+spn_sha256 = &lt;SHA256&gt;
+degeneracy_ev = 1e-4
+outputs = spin_expectation, orbital_spin
+
+# 2) Native precomputed transition tables (jdos_from_transitions / linear_from_transitions)
+[transitions]
+file = transitions.hdf5
+nk = 1728
+spin_factor = 1
+volume_ang3 = 45.18
+
+# 3) Python classic TB broadening, band path, 2D k-slice &amp; single-k / field diagnostics
+[broadening]
+spectral_type = gaussian
+spectral_width_ev = 0.05
+sc_denominator_ev = 0.04
+shg_damping_ev = 0.075
+shg_k_step = 1e-3
+linear_damping_ev = 0.05
+degenerate_subspaces = true
+degeneracy_tolerance_ev = 1e-4
+tau_fs = 10.0
+
+[band_path]
+vertices = G 0 0 0; X 0.5 0 0.5; W 0.5 0.25 0.75; L 0.5 0.5 0.5; G 0 0 0
+points_per_segment = 40
+
+[slice]
+origin = 0 0 0
+vector_u = 1 0 0
+vector_v = 0 1 0
+shape = 41 41
+bands = 1 8
+transition = 8 9
+endpoint = true
+optical_zero_tolerance = 1e-8
+
+[point]
+k_fractional = 0.25 0.25 0.0
+
+[field]
+components = xyz
+
+# 4) VASP WAVECAR/PAW checks ([native] / [vasp]) &amp; QE NC cube/velocity validation ([qe] / [cube] / [reference])
+[native]
+wavecar = WAVECAR
+wavecar_sha256 = &lt;SHA256&gt;
+vasprun = vasprun.xml
+xml_sha256 = &lt;SHA256&gt;
+waveder = WAVEDER
+poscar = POSCAR
+potcar = POTCAR
+outcar = OUTCAR
+energy_tolerance_ev = 1e-4
+occupation_tolerance = 1e-4
+k_tolerance = 1e-6
+lattice_tolerance_a = 1e-5
+
+[vasp]
+directory = ./vasp_nscf
+hdf5 = worp_raw_matrices.hdf5
+
+[qe]
+save_directory = ./si.save
+manifest = qe_manifest.json
+manifest_sha256 = &lt;SHA256&gt;
+xml_sha256 = &lt;SHA256&gt;
+charge_sha256 = &lt;SHA256&gt;
+
+[cube]
+points_per_cell = 24 24 24
+cells = 2 2 2
+orbital = 0
+component = real
+
+[reference]
+momentum = qe_momentum.hdf5
+momentum_sha256 = &lt;SHA256&gt;
+transition_ev = 3.20</code></pre></div>
 </section>
 
 <section aria-labelledby="outputs">
