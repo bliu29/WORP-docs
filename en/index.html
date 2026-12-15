@@ -1,67 +1,257 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>WORP · User Manual &amp; Verification Guide</title><link rel="stylesheet" href="../docs.css"><link rel="alternate" hreflang="zh-CN" href="../"><link rel="alternate" hreflang="en" href="./"></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>WORP · Complete User Manual &amp; Parameter Reference</title><link rel="stylesheet" href="../docs.css"><link rel="alternate" hreflang="zh-CN" href="../"><link rel="alternate" hreflang="en" href="./"></head>
 <body><a class="skip" href="#main">Skip to content</a>
 <header class="bar"><div class="bar-inner"><a class="brand" href="./" aria-label="Documentation home"><span class="mark" aria-hidden="true">W</span><b>WORP</b><span class="brand-sub">User Guide</span></a>
 <div class="header-actions"><a class="language download" href="https://github.com/bliu29/WORP" aria-label="Download · Private GitHub Repository">Download</a><a class="language" id="language" href="../" hreflang="zh-CN" lang="zh-CN" aria-label="Switch to Chinese">中文</a></div></div></header>
 <div class="layout">
-<aside class="side"><nav aria-label="User Guide"><span class="label">User Guide</span><ul><li><a href="#intro">Overview</a></li><li><a href="#workflow">Workflow</a></li><li><a href="#install">Install &amp; Parallelism</a></li><li><a href="#symmetry">Symmetry &amp; SAWF</a></li><li><a href="#config">worp.in Reference</a></li><li><a href="#outputs">Geometry &amp; Responses</a></li><li><a href="#benchmarks">10-Material Benchmarks</a></li><li><a href="#editions">Python vs Native C++17</a></li><li><a href="#validation">Validation &amp; Limits</a></li></ul></nav></aside>
-<main id="main" tabindex="-1"><details class="mobile"><summary>Open documentation menu</summary><nav aria-label="User Guide"><ul><li><a href="#intro">Overview</a></li><li><a href="#workflow">Workflow</a></li><li><a href="#install">Install &amp; Parallelism</a></li><li><a href="#symmetry">Symmetry &amp; SAWF</a></li><li><a href="#config">worp.in Reference</a></li><li><a href="#outputs">Geometry &amp; Responses</a></li><li><a href="#benchmarks">10-Material Benchmarks</a></li><li><a href="#editions">Python vs Native C++17</a></li><li><a href="#validation">Validation &amp; Limits</a></li></ul></nav></details>
+<aside class="side"><nav aria-label="User Guide"><span class="label">User Guide</span><ul><li><a href="#intro">Overview</a></li><li><a href="#workflow">Workflow</a></li><li><a href="#install">Install &amp; Parallelism</a></li><li><a href="#inputs">Inputs &amp; File Contracts</a></li><li><a href="#symmetry">Two-Stage Symmetry &amp; SAWF</a></li><li><a href="#config">Complete worp.in Reference</a></li><li><a href="#outputs">Geometry &amp; Responses</a></li><li><a href="#benchmarks">10-Material Benchmarks</a></li><li><a href="#editions">Python vs Native C++17</a></li><li><a href="#troubleshoot">Troubleshooting</a></li><li><a href="#validation">Validation &amp; Limits</a></li></ul></nav></aside>
+<main id="main" tabindex="-1"><details class="mobile"><summary>Open documentation menu</summary><nav aria-label="User Guide"><ul><li><a href="#intro">Overview</a></li><li><a href="#workflow">Workflow</a></li><li><a href="#install">Install &amp; Parallelism</a></li><li><a href="#inputs">Inputs &amp; File Contracts</a></li><li><a href="#symmetry">Two-Stage Symmetry &amp; SAWF</a></li><li><a href="#config">Complete worp.in Reference</a></li><li><a href="#outputs">Geometry &amp; Responses</a></li><li><a href="#benchmarks">10-Material Benchmarks</a></li><li><a href="#editions">Python vs Native C++17</a></li><li><a href="#troubleshoot">Troubleshooting</a></li><li><a href="#validation">Validation &amp; Limits</a></li></ul></nav></details>
 <p class="tag">Python 0.5.0.dev46+full366 · Native C++17 0.0.29-rc367</p>
 <div class="name">Wannier Optical Response Package</div>
 
 <section aria-labelledby="intro">
 <h1 id="intro">Overview</h1>
-<p><strong>WORP</strong> (Wannier Optical Response Package) is a standalone scientific software suite for Wannier modeling, crystal/magnetic space-group symmetrization, quantum geometry, and linear/nonlinear optical responses with zero external solver dependencies (no runtime dependency on Wannier90, Postw90, WannierNLQG, WannierBerri, spglib, or irrep). It ships in two parity-verified editions: <strong>Python (<code>0.5.0.dev46+full366</code>)</strong> and <strong>Native C++17 (<code>0.0.29-rc367</code>)</strong>.</p>
-<p>Both editions share the same <code>worp.in</code> INI schema and canonical HDF5 model format, supporting <strong>multi-core CPU parallelism</strong> (Native OpenMP + sequential MKL / Python <code>workers</code>) and <strong>NVIDIA CUDA GPU acceleration</strong> (CuPy CUDA 12 &amp; Native NVRTC runtime JIT kernels) with strict <strong>zero silent fallback</strong> when a requested GPU is unavailable.</p>
-<figure><img src="../bands.svg" alt="Wannier band interpolation diagram"><figcaption>Schematic Wannier tight-binding interpolation and response calculation pipeline.</figcaption></figure>
+<p><strong>WORP</strong> (Wannier Optical Response Package) is a standalone scientific software suite for Wannier modeling, crystal/magnetic space-group symmetrization, quantum geometry, and linear/nonlinear optical responses with zero external solver dependencies (no runtime dependency on <code>Wannier90</code>, <code>Postw90</code>, <code>WannierNLQG</code>, <code>WannierBerri</code>, <code>spglib</code>, or <code>irrep</code>). It ships in two parity-verified editions: <strong>Python (<code>0.5.0.dev46+full366</code>)</strong> and <strong>Native C++17 (<code>0.0.29-rc367</code>)</strong>.</p>
+<p>Both editions share the same <code>worp.in</code> INI schema and canonical HDF5 model format, supporting <strong>multi-core CPU parallelism</strong> (outer OpenMP / Python <code>workers = N</code> across <i>k</i>-points) and <strong>NVIDIA CUDA GPU acceleration</strong> (CuPy CUDA 12 &amp; Native NVRTC runtime JIT kernels), enforcing <strong>zero silent fallback</strong>: if <code>backend = cuda</code> is requested when no GPU/driver is available, WORP exits immediately with a non-zero error code.</p>
+<figure><img src="../bands.svg" alt="Wannier band interpolation diagram"><figcaption>Schematic Wannier tight-binding interpolation and optical response pipeline.</figcaption></figure>
 </section>
 
 <section aria-labelledby="workflow">
 <h2 id="workflow">Workflow</h2>
 <ol class="steps">
-<li><strong>Matrix Ingestion:</strong> Import Wannier90 <code>.win/.amn/.mmn/.eig/.spn</code> or VASP-exported <code>worp_raw_matrices.hdf5</code> (bulk 3D or 2D slab).</li>
-<li><strong>Grassmann Disentanglement &amp; Localization:</strong> Optimize subspaces with <code>lbfgs</code>, <code>grassmann_cg</code>, <code>diis</code>, or <code>relax</code> under energy or 1-based band-index windows to export canonical <code>model.hdf5</code> (<code>R</code>, <code>H_R</code>, <code>position_R</code>, <code>lattice_A</code>, optional <code>spin_R</code>).</li>
-<li><strong>Two-Stage Symmetry &amp; SAWF:</strong> Discover crystal/magnetic space groups (unitary + antiunitary TR), solve exact site-local $V_k$ double-group homomorphisms for displaced MLWF centers, average real-space operators, and emit <code>sym_audit.json</code>.</li>
-<li><strong>Spectra, Quantum Geometry &amp; Photocurrents:</strong> Compute bands, DOS/PDOS/JDOS, linear optics, non-Abelian Sipe-Shkrebtii SHG &amp; χ<sup>(2)</sup>, Berry curvature, quantum metric, shift vector, spin SC/IC, and gauge-invariant orbital-resolved linear/SC/IC.</li>
+<li><strong>Matrix Ingestion:</strong> Import Wannier90 <code>.win/.amn/.mmn/.eig</code> (and optional <code>.spn</code>) or VASP PAW/WAVECAR-exported <code>worp_raw_matrices.hdf5</code> (3D bulk or 2D slab geometry).</li>
+<li><strong>Grassmann Disentanglement &amp; Localization:</strong> Optimize subspaces with <code>lbfgs</code>, <code>grassmann_cg</code>, <code>diis</code>, or <code>relax</code> under energy windows or exact 1-based band-index windows (<code>frozen_bands_1based</code>) to export canonical <code>model.hdf5</code> (<code>R</code>, <code>H_R</code>, <code>position_R</code>, <code>lattice_A</code>, and optional <code>spin_R</code>).</li>
+<li><strong>Two-Stage Symmetry &amp; SAWF Audit:</strong> Discover crystal/magnetic space groups (unitary + antiunitary time-reversal operations), build O(3) Wigner-D + SU(2) spinor representations and site-local unitary frames <i>V<sub>k</sub></i>, group-average real-space operators, and emit <code>sym_audit.json</code>.</li>
+<li><strong>Spectra, Quantum Geometry &amp; Photocurrents:</strong> Compute interpolated bands, DOS/PDOS/JDOS, linear optical conductivity, non-Abelian Sipe-Shkrebtii SHG &amp; χ<sup>(2)</sup>, Berry curvature, Fubini-Study quantum metric, shift vector, spin SC/IC, and sum-rule-exact orbital-resolved linear/SC/IC photocurrents.</li>
 </ol>
 </section>
 
 <section aria-labelledby="install">
 <h2 id="install">Install &amp; Parallelism</h2>
-<aside class="note download-note"><a href="https://github.com/bliu29/WORP">Download · Private GitHub Repository</a><p>Links to the private <code>bliu29/WORP</code> codebase (authorized accounts only). Public installers and unpublished DFT datasets are not hosted here.</p></aside>
-<pre><code># Python edition (CPU + optional cupy-cuda12x)
-pip install --no-build-isolation .
-worp --version &amp;&amp; worp --check worp.in
+<aside class="note download-note"><a href="https://github.com/bliu29/WORP">Download · Private GitHub Repository (Not Yet Public)</a><p>Links to the private <code>bliu29/WORP</code> source repository (authorized GitHub accounts only). Public source tarballs and unpublished DFT datasets are not hosted here.</p></aside>
 
-# Native C++17 edition (CPU OpenMP, NVIDIA NVRTC CUDA, AMD HIP target)
-cd native
-make -j4 cpu cuda hip LAPACK_LIBS="-L$MKLROOT/lib/intel64 -lmkl_rt" HDF5_LIBS="-lhdf5"
+<h3>1. Python Edition (Multi-Core CPU + CuPy CUDA 12)</h3>
+<pre><code>python3 -m venv .venv
+source .venv/bin/activate
+pip install --no-build-isolation .
+# Optional NVIDIA GPU acceleration: install cupy-cuda12x matching your driver
+worp --version
+worp --check worp.in
+worp worp.in</code></pre>
+
+<h3>2. Native C++17 Edition (CPU OpenMP Multi-Core / NVIDIA CUDA / AMD HIP)</h3>
+<p>The native edition requires only a C++17 compiler (<code>g++</code>), BLAS/LAPACK (Intel MKL recommended), and HDF5. The CUDA build loads <code>libcuda.so.1</code> and <code>libnvrtc.so.12</code> at runtime and JIT-compiles kernels for the active GPU architecture (e.g., RTX 4070 <code>compute_89</code>) without needing <code>nvcc</code> at compile time.</p>
+<pre><code>cd native
+# CPU OpenMP multi-core build
+make -j4 cpu LAPACK_LIBS="-L$MKLROOT/lib/intel64 -lmkl_rt" HDF5_LIBS="-lhdf5"
+
+# NVIDIA CUDA NVRTC build (auto-detects compute capability at runtime)
+make -j4 cuda LAPACK_LIBS="-L$MKLROOT/lib/intel64 -lmkl_rt" HDF5_LIBS="-lhdf5"
+
+# AMD ROCm HIP source/driver target (requires ROCm libamdhip64.so / libhiprtc.so)
+make -j4 hip LAPACK_LIBS="-L$MKLROOT/lib/intel64 -lmkl_rt" HDF5_LIBS="-lhdf5"
+
+# Multi-core CPU execution:
+# 1) Set workers = N (e.g., 8 or 16) in worp.in [compute] for outer OpenMP k-point parallelism;
+# 2) Set MKL_THREADING_LAYER=SEQUENTIAL so inner MKL solves on tiny per-k matrices do not spawn N x N threads.
 export MKL_THREADING_LAYER=SEQUENTIAL
-./build/cuda/worp --version &amp;&amp; ./build/cuda/worp --check worp.in</code></pre>
+./build/cpu/worp --version
+./build/cuda/worp --check worp.in
+./build/cuda/worp worp.in</code></pre>
+<aside class="note"><strong>Why set <code>MKL_THREADING_LAYER=SEQUENTIAL</code> for multi-core runs?</strong><p>Native WORP runs fully multi-threaded across CPU cores via outer OpenMP <i>k</i>-point parallelism controlled by <code>[compute] workers = N</code> (achieving <strong>7.0×–7.8×</strong> scaling on 8 cores). Because each per-<i>k</i> Hamiltonian matrix is small (typically 8×8 to 36×36), letting inner MKL also spawn <i>N</i> threads creates <i>N</i>×<i>N</i> thread oversubscription and slows execution down. Pinning inner MKL to sequential keeps all <i>N</i> CPU cores saturated by outer OpenMP <i>k</i>-point parallelism.</p></aside>
+<p>On the <code>master</code> cluster, promoted entrypoints are installed under <code>bin/worp</code> (Python), <code>bin/worp-native</code> (Native CPU OpenMP), and <code>bin/worp-native-cuda</code> (Native RTX 4070 CUDA).</p>
+</section>
+
+<section aria-labelledby="inputs">
+<h2 id="inputs">Inputs &amp; File Contracts</h2>
+<div class="table-scroll" role="region" tabindex="0" aria-label="Input file table"><table><thead><tr><th scope="col">File / Dataset</th><th scope="col">Role &amp; Format</th><th scope="col">Key Integrity Checks</th></tr></thead><tbody>
+<tr><td><code>.win/.eig/.amn/.mmn/.spn</code></td><td>Wannier90 inputs: lattice, band eigenvalues, trial projections, neighbor overlaps, and spin matrices.</td><td>Same DFT source and seed; consistent <code>spinors</code>, band counts, <i>k</i>-mesh, and energy reference.</td></tr>
+<tr><td><code>worp_raw_matrices.hdf5</code></td><td>VASP PAW/WAVECAR-exported raw matrices (including slab normal operators).</td><td>Mandatory SHA-256 verification; explicit <code>bulk</code> vs <code>slab</code> geometry.</td></tr>
+<tr><td><code>model.hdf5</code></td><td>Canonical real-space model: <code>R</code> (integer lattice vectors), <code>H_R</code> (eV), <code>position_R</code> (Å), <code>lattice_A</code> (Å), optional <code>spin_R</code> (dimensionless Pauli).</td><td>Strict <code>R ↔ -R</code> closure and Hermiticity <code>O(R) = O(-R)†</code> checks with zero silent repair.</td></tr>
+<tr><td><code>worp.in</code></td><td>Unified INI config; all paths checked against traversal, overwriting existing output files is refused by default.</td><td>Always run <code>--check</code> first to verify keys without side effects.</td></tr>
+</tbody></table></div>
 </section>
 
 <section aria-labelledby="symmetry">
 <h2 id="symmetry">Two-Stage Symmetry &amp; SAWF</h2>
-<p><code>symmetrize_model</code> and <code>sawf_fit</code> perform standalone crystal/magnetic space-group detection, O(3) Wigner-D + SU(2) spinor representations, and exact $V_k$ double-group homomorphism fitting for displaced bond-centered MLWFs. Verified on Si (<code>Fd-3m</code>, 96 ops: <code>post_H_cov = 2.0e-14 eV</code>, inversion-forbidden SHG extinguished to <code>1.64e-18 A/V²</code>) and GaAs SOC (<code>F-43m</code>, 48 ops, 16 spinors: <code>post_H_cov = 2.1e-14 eV</code>, SHG forbidden/allowed ratio <code>1.39e-13</code>).</p>
+<p>Inspired by symmetry-adapted Wannier function (SAWF, Sakuma PRB 87, 235109) theory, WORP implements a completely standalone two-stage symmetry module (<code>symmetrize_model</code> and <code>sawf_fit</code>) with zero <code>spglib</code>/<code>irrep</code> dependency:</p>
+<ol class="steps">
+<li><strong>Crystal &amp; Magnetic Space-Group Detection:</strong> Discovers all unitary and antiunitary time-reversal operations directly from <code>[structure] atoms_frac</code>, optional <code>magnetic_moments</code>, and <code>[symmetry] time_reversal</code> (e.g., ferromagnetic <code>4/mm'm'</code> 16 ops, AFM <code>{E|½,½,½}·T</code>, Si <code>Fd-3m</code> 96 ops, GaAs <code>F-43m</code> 48 ops).</li>
+<li><strong>Wigner-D, SU(2) Spinor &amp; Site-Local Frame <i>V<sub>k</sub></i> Homomorphism:</strong> Handles real MLWFs with displaced bond centers and arbitrary orbital orderings (such as 8 pairs = 16 spinor orbitals in GaAs SOC) via <i>D</i><sup>loc</sup><sub><i>p</i>(<i>i</i>),<i>i</i></sub>(<i>g</i>) = <i>V</i><sub><i>p</i>(<i>i</i>)</sub> <i>U</i><sub>0</sub>(<i>g</i>) <i>V<sub>i</sub></i><sup>[<i>g</i>]†</sup>, achieving 10<sup>−16</sup> double-group homomorphism precision.</li>
+<li><strong>Real-Space Group Averaging &amp; Safety Gate:</strong> Group-averages <code>H_R</code>, <code>position_R</code>, and <code>spin_R</code> together and writes <code>sym_audit.json</code>. On Si and GaAs SOC, post-symmetrization covariance residuals drop to <strong>2×10<sup>−14</sup> eV / 4×10<sup>−15</sup> Å</strong>; Si inversion-forbidden SHG vanishes to <strong>1.64×10<sup>−18</sup> A/V²</strong> and GaAs SOC forbidden/allowed SHG drops to <strong>1.39×10<sup>−13</sup></strong>.</li>
+</ol>
+<pre><code>[pipeline]              # Native also accepts [tasks] calculate = symmetrize_model
+stage = symmetrize_model
+[model]
+file = model.hdf5
+sha256 = &lt;64-hex-sha256&gt;
+[structure]
+atoms_frac = Ga 0.0 0.0 0.0; As 0.25 0.25 0.25
+[symmetry]
+spinor = true
+time_reversal = true
+symprec = 1e-4
+max_pre_residual_ev = 1.0
+[output]
+file = gaas_sym.hdf5
+audit = gaas_audit.json</code></pre>
 </section>
 
 <section aria-labelledby="config">
-<h2 id="config">worp.in Reference</h2>
-<p>All sections and keys are verified by an automated <strong>80/80</strong> positive, combination, and negative regression suite (Python 36/36 + Native C++17 44/44, PBS <code>8962</code>/<code>8963</code>), covering <code>[pipeline]</code>/<code>[tasks]</code>, <code>[model]</code>, <code>[sampling]</code>, <code>[compute]</code>, <code>[structure]</code>, <code>[symmetry]</code>, <code>[orbital]</code>, <code>[wannier]</code>, and <code>[output]</code> with strict SHA-256 verification, path-traversal guards, overwrite refusal, and zero silent GPU fallback.</p>
+<h2 id="config">Complete worp.in Parameter Reference (Per-Key Guide)</h2>
+<p><code>worp.in</code> uses standard INI syntax (<code>[section]</code> + <code>key = value</code>). <strong>Syntax rules:</strong> leading <code>#</code> or <code>;</code> comments a full line; inline comments start only with <code>#</code> (semicolons <code>;</code> are preserved as delimiters in <code>atoms_frac</code>, <code>magnetic_moments</code>, <code>groups</code>, and <code>vertices</code>); duplicate keys and <code>[DEFAULT]</code> are forbidden. All core parameters and negative cases pass our <strong>80/80</strong> automated regression suite (Python 36/36 + Native C++17 44/44, PBS <code>8962</code> / <code>8963</code>). Every supported parameter across both editions is documented below.</p>
+
+<h3>1. <code>[pipeline]</code> &amp; <code>[tasks]</code> — Stage Routing &amp; Workflow Control</h3>
+<div class="table-scroll" role="region" tabindex="0" aria-label="pipeline and tasks parameters"><table><thead><tr><th scope="col">Section / Key</th><th scope="col">Type / Allowed Values (Default)</th><th scope="col">Editions</th><th scope="col">Detailed Usage</th></tr></thead><tbody>
+<tr><td><code>[pipeline] stage</code></td><td>string (required unless <code>tasks.calculate</code> is set)</td><td>Python / Native</td><td>Selects the workflow stage:<br>
+• Model ingestion &amp; fitting: <code>import_wannier90</code>, <code>prepare_vasp_paw</code>, <code>fit_imported</code>, <code>cif_to_poscar</code>, <code>vasp_orbital_reference</code><br>
+• Symmetry &amp; SAWF: <code>symmetrize_model</code>, <code>sawf_fit</code><br>
+• Spectra &amp; optical responses: <code>shg_ssg_from_model</code>, <code>shg_from_model</code>, <code>chi_from_model</code>, <code>quantum_geometry</code>, <code>spin_photocurrent</code>, <code>orbital_photocurrent</code><br>
+• Projected-model postprocessing: <code>projected_bands</code>, <code>projected_dos</code>, <code>projected_jdos</code>, <code>projected_spin</code>, <code>projected_spin_current</code>, <code>projected_velocity</code>, <code>projected_cube</code>, <code>validate_qe_velocity</code></td></tr>
+<tr><td><code>[tasks] calculate</code></td><td>string or comma-separated list (required unless <code>pipeline.stage</code> is set)</td><td>Native / Python classic</td><td>Native task selector (also accepts most <code>pipeline.stage</code> names): <code>fit_from_raw</code>, <code>fit_from_w90</code>, <code>symmetrize_model</code>, <code>sawf_fit</code>, <code>bands_from_model</code>, <code>dos_from_model</code>, <code>jdos_from_model</code>, <code>linear_from_model</code>, <code>scic_from_model</code>, <code>shg_ssg_from_model</code>, <code>shg_from_model</code>, <code>chi_from_model</code>, <code>quantum_geometry</code>, <code>spin_photocurrent</code>, <code>orbital_photocurrent</code>, <code>jdos_from_transitions</code>, <code>linear_from_transitions</code>, <code>wavecar_eig</code>, and <code>{pwf,mlwf}_{bands,dos,jdos,operators,spin,spin_current}_from_{raw,w90}</code>.<br>Python classic TB workflow accepts comma-separated tasks: <code>sc</code>, <code>ic</code>, <code>shg</code>, <code>linear</code>, <code>jdos</code>, <code>metric</code>, <code>epsilon2</code>, <code>band_path</code>, <code>slice</code>, <code>native_eig</code>.</td></tr>
+<tr><td><code>[pipeline] method</code></td><td><code>ssg</code> | <code>pwf</code> | <code>mlwf</code> (optional)</td><td>Python / Native</td><td>Set to <code>ssg</code> under <code>shg_from_model</code> / <code>chi_from_model</code> to route to the non-Abelian Sipe-Shkrebtii SHG engine; set to <code>pwf</code> or <code>mlwf</code> under <code>projected_*</code> stages to select the branch inside <code>worp_projected_model.hdf5</code>.</td></tr>
+<tr><td><code>[pipeline] data</code></td><td>relative/absolute path</td><td>Python</td><td>Path to <code>worp_raw_matrices.hdf5</code> (for <code>fit_imported</code>) or <code>worp_projected_model.hdf5</code> (for <code>projected_*</code> stages).</td></tr>
+<tr><td><code>[pipeline] sha256</code></td><td>64-char lowercase hex</td><td>Python</td><td>Mandatory SHA-256 integrity digest for <code>pipeline.data</code>; exits immediately on mismatch.</td></tr>
+<tr><td><code>[pipeline] fit</code> / <code>fit_sha256</code></td><td>path / 64-hex SHA-256</td><td>Python</td><td>Pins the originating fit <code>worp.in</code> configuration and its SHA-256 digest for <code>projected_*</code> provenance.</td></tr>
+<tr><td><code>[tasks] sc_backend</code> / <code>ic_backend</code> / <code>shg_backend</code></td><td><code>python</code> | <code>native</code> (default <code>python</code>)</td><td>Python classic</td><td>Explicitly locks the solver implementation for SC / IC / SHG in the classic TB workflow.</td></tr>
+<tr><td><code>[tasks] combine_spins</code></td><td><code>true</code> | <code>false</code> (default <code>false</code>)</td><td>Python classic</td><td>Combines collinear spin-up and spin-down responses automatically when both <code>up_tb</code> and <code>down_tb</code> are provided.</td></tr>
+</tbody></table></div>
+
+<h3>2. <code>[compute]</code> — Parallel Threads &amp; CPU/CUDA Hardware Backends</h3>
+<div class="table-scroll" role="region" tabindex="0" aria-label="compute parameters"><table><thead><tr><th scope="col">Key</th><th scope="col">Type / Allowed Values (Default)</th><th scope="col">Editions</th><th scope="col">Detailed Usage</th></tr></thead><tbody>
+<tr><td><code>backend</code></td><td><code>cpu</code> | <code>cuda</code> (default <code>cpu</code>)</td><td>Python / Native</td><td>Selects execution device. Setting <code>cuda</code> invokes CuPy CUDA 12 (Python) or NVRTC CUDA kernels (Native). <strong>Zero silent fallback</strong>: exits with status <code>2</code> if GPU/driver/build support is missing.</td></tr>
+<tr><td><code>workers</code></td><td>positive integer <code>1..128</code> (default <code>1</code>; Python <code>cuda</code> requires <code>1</code>)</td><td>Python / Native</td><td>CPU thread count. Native uses outer OpenMP <i>k</i>-point parallelism (pair with <code>MKL_THREADING_LAYER=SEQUENTIAL</code> for near-linear scaling); Python uses <code>ThreadPoolExecutor</code> batch workers.</td></tr>
+<tr><td><code>use_gpu</code> / <code>cuda_device</code> / <code>device</code></td><td>bool / int / string</td><td>Python classic</td><td>GPU enable flag and device selector (e.g., <code>cuda:0</code>) for the classic TB response workflow.</td></tr>
+<tr><td><code>precision</code></td><td><code>float64</code> (default)</td><td>Python classic</td><td>Floating-point precision declaration; production validation always uses double-precision <code>float64</code>.</td></tr>
+<tr><td><code>k_batch</code></td><td>positive integer (default <code>1</code>)</td><td>Python classic</td><td>Number of <i>k</i>-points batched per GPU kernel launch in the classic TB workflow.</td></tr>
+<tr><td><code>shg_workers</code></td><td>positive integer (default <code>1</code>)</td><td>Python classic</td><td>CPU worker count for the classic finite-difference SHG module.</td></tr>
+</tbody></table></div>
+
+<h3>3. <code>[model]</code> — Model Files, Fermi Level &amp; Spin Conventions</h3>
+<div class="table-scroll" role="region" tabindex="0" aria-label="model parameters"><table><thead><tr><th scope="col">Key</th><th scope="col">Type / Allowed Values (Default)</th><th scope="col">Editions</th><th scope="col">Detailed Usage</th></tr></thead><tbody>
+<tr><td><code>file</code></td><td>path (required)</td><td>Python / Native</td><td>Path to canonical HDF5 model (e.g., <code>model.hdf5</code>) containing <code>R</code>, <code>H_R</code> (or <code>H</code>), <code>position_R</code> (or <code>A</code>), <code>lattice_A</code>, and <code>spin_R</code> (required for <code>spin_photocurrent</code>).</td></tr>
+<tr><td><code>sha256</code></td><td>64-hex SHA-256 (required in most Python stages, optional in Native)</td><td>Python / Native</td><td>Verifies the SHA-256 digest of <code>model.file</code> to prevent accidental model mismatches.</td></tr>
+<tr><td><code>fermi_ev</code></td><td>float (eV)</td><td>Python / Native</td><td>Fermi energy in the same reference zero as <code>H_R</code>, defining occupied vs unoccupied states and Fermi-Dirac weights.</td></tr>
+<tr><td><code>spin_factor</code></td><td>integer <code>1</code> or <code>2</code> (default <code>1</code>)</td><td>Python / Native</td><td>Spin degeneracy multiplier: must be <code>1</code> for SOC spinor models or single collinear spin channels, and <code>2</code> for spin-degenerate scalar models. Any other value is rejected.</td></tr>
+<tr><td><code>source</code></td><td><code>wannier90</code> | <code>vasp</code> (default <code>wannier90</code>)</td><td>Python classic</td><td>Classic workflow model source: <code>wannier90</code> reads <code>_tb.dat</code>, while <code>vasp</code> pairs with <code>[native]</code> for WAVECAR/vasprun.</td></tr>
+<tr><td><code>spin_mode</code></td><td><code>nonmagnetic</code> | <code>soc</code> | <code>collinear</code></td><td>Python classic</td><td>Declares the spin configuration in the classic TB workflow.</td></tr>
+<tr><td><code>tb</code> / <code>wsvec</code></td><td>path</td><td>Python classic</td><td>Wannier90 <code>*_tb.dat</code> and optional <code>*_wsvec.dat</code> paths for nonmagnetic or SOC models.</td></tr>
+<tr><td><code>up_tb</code> / <code>up_wsvec</code> / <code>down_tb</code> / <code>down_wsvec</code></td><td>path</td><td>Python classic</td><td>Spin-up and spin-down <code>_tb.dat</code> / <code>_wsvec.dat</code> files for <code>spin_mode = collinear</code>.</td></tr>
+<tr><td><code>spin_axis_cartesian</code></td><td>3 floats (e.g., <code>0 0 1</code>)</td><td>Python classic</td><td>Cartesian quantization axis for collinear spin channels.</td></tr>
+<tr><td><code>position_convention</code></td><td><code>convention_ii</code> | <code>convention_i</code></td><td>Python classic</td><td>Fourier phase convention for Wannier position matrix elements (defaults to standard Wannier90/NLQG Convention II).</td></tr>
+<tr><td><code>ws_distance</code></td><td><code>true</code> | <code>false</code></td><td>Python classic</td><td>Enables Wigner-Seitz minimal-distance shift corrections from <code>_wsvec.dat</code>.</td></tr>
+</tbody></table></div>
+
+<h3>4. <code>[sampling]</code> — <i>k</i>-Mesh, Energy/Photon Grids, Broadening &amp; Regularization</h3>
+<div class="table-scroll" role="region" tabindex="0" aria-label="sampling parameters"><table><thead><tr><th scope="col">Key</th><th scope="col">Type / Allowed Values (Default)</th><th scope="col">Editions</th><th scope="col">Detailed Usage</th></tr></thead><tbody>
+<tr><td><code>mesh</code></td><td>3 positive ints <code>nx ny nz</code> (e.g., <code>12 12 12</code>; 2D: <code>18 18 1</code>)</td><td>Python / Native</td><td>Uniform Monkhorst-Pack-style reciprocal-space grid. Any component ≤ 0 or non-integer is rejected.</td></tr>
+<tr><td><code>mesh_shift</code></td><td>3 floats <code>sx sy sz</code> (default <code>0 0 0</code>)</td><td>Python / Native</td><td>Fractional offset of the <i>k</i>-grid relative to Γ (e.g., <code>0.5 0.5 0.5</code>); each component must lie in <code>[0, 1)</code>.</td></tr>
+<tr><td><code>points</code> / <code>points_sha256</code></td><td>path / 64-hex SHA-256 (mutually exclusive with <code>mesh</code>)</td><td>Python / Native</td><td>Reads explicit fractional <i>k</i>-points (3 columns <code>kx ky kz</code> per line) for band paths, off-grid blind checks, or targeted <code>quantum_geometry</code> evaluation.</td></tr>
+<tr><td><code>photon_energy_ev</code></td><td>3 floats <code>start end step</code> (eV)</td><td>Python / Native</td><td>Uniform photon-energy grid (e.g., <code>0.2 4.2 0.1</code>). Requires <code>step &gt; 0</code>, <code>end ≥ start</code>, and an exact step count.</td></tr>
+<tr><td><code>energy_ev</code></td><td>3 floats <code>start end step</code> (eV)</td><td>Python / Native</td><td>Electronic energy scan grid for DOS/PDOS (e.g., <code>-10 10 0.05</code>) or transition energy grid for <code>pwf_jdos</code>.</td></tr>
+<tr><td><code>broadening_ev</code></td><td>positive float, eV (default <code>0.075</code> for SHG-SSG; <code>0.05</code> for photocurrents)</td><td>Python / Native</td><td>Primary optical broadening width η controlling spectral line width and broadened δ-functions.</td></tr>
+<tr><td><code>low_frequency_broadening_ev</code></td><td>positive float, eV (defaults to <code>broadening_ev</code>)</td><td>Python / Native</td><td>Low-frequency regularization width η<sub>0</sub> in ω / (ω² + η<sub>0</sub>²) for SHG-SSG to suppress ω → 0 numerical divergence.</td></tr>
+<tr><td><code>broadening_type</code></td><td><code>lorentzian</code> | <code>gaussian</code> (default <code>lorentzian</code> for SHG-SSG; <code>gaussian</code> for spin/orbital photocurrents)</td><td>Python / Native</td><td>Lineshape kernel: Gaussian uses Wannier90 normalization exp(−(<i>x</i>/η)²) / (√π · η); Lorentzian uses (η/π) / (<i>x</i>² + η²).</td></tr>
+<tr><td><code>intermediate_regularization_ev</code></td><td>non-negative float, eV (default <code>0.04</code>)</td><td>Python / Native</td><td>Wang-Liu-Yates intermediate-state energy denominator regularization (<code>sc_eta</code>): PV(<i>x</i>) ≈ <i>x</i> / (<i>x</i>² + η<sub>reg</sub>²). Set to <code>0.0</code> for exact point-group symmetry cancellation tests.</td></tr>
+<tr><td><code>eta_correction</code></td><td><code>true</code> | <code>false</code> (default <code>true</code>)</td><td>Python / Native</td><td>Uses unregularized 1/ω<sub><i>mn</i></sub> for the two-band velocity-difference term in SHG-SSG generalized derivatives (<code>true</code> matches Wang-Liu-Yates 2017 / WannierNLQG 1.1.1).</td></tr>
+<tr><td><code>degeneracy_threshold_ev</code></td><td>positive float, eV (default <code>1e-4</code>)</td><td>Python / Native</td><td>Band degeneracy grouping threshold: bands with |<i>E<sub>m</sub></i> − <i>E<sub>n</sub></i>| ≤ thr are grouped into a degenerate subspace for non-Abelian covariant derivatives and block traces.</td></tr>
+<tr><td><code>temperature_k</code></td><td>non-negative float, K (default <code>0.0</code>)</td><td>Python / Native</td><td>Electronic temperature <i>T</i>. <code>0.0</code> uses step occupations; <code>&gt; 0</code> enables Fermi-Dirac occupations plus Berry-curvature-dipole and semiclassical metallic intraband SHG-SSG terms.</td></tr>
+<tr><td><code>damping_ev</code></td><td>positive float, eV</td><td>Python / Native</td><td>Damping/broadening parameter for <code>linear_from_model</code>, <code>jdos_from_model</code>, <code>scic_from_model</code>, and photocurrent stages.</td></tr>
+<tr><td><code>sigma_ev</code></td><td>positive float, eV</td><td>Python / Native</td><td>Gaussian broadening standard deviation σ for <code>dos_from_model</code> / <code>pwf_dos_*</code> / <code>pwf_jdos_*</code>.</td></tr>
+<tr><td><code>eta1_ev</code> / <code>eta2_ev</code></td><td>positive floats, eV</td><td>Python / Native</td><td>Fundamental ω and second-harmonic 2ω imaginary broadenings for the legacy <code>periodic_shg</code> kernel (<code>shg_from_model</code> default).</td></tr>
+<tr><td><code>degenerate_subspaces</code></td><td><code>true</code> | <code>false</code></td><td>Native <code>scic_from_model</code></td><td>Guard flag for the native isolated-band <code>scic_from_model</code> kernel; refuses degenerate <i>k</i>-points explicitly by default to prevent misuse.</td></tr>
+<tr><td><code>method</code></td><td><code>ssg</code> (optional)</td><td>Python / Native</td><td>Equivalent to <code>[pipeline] method = ssg</code> to select the Sipe-Shkrebtii engine under <code>shg_from_model</code>.</td></tr>
+</tbody></table></div>
+
+<h3>5. <code>[structure]</code> &amp; <code>[symmetry]</code> — Crystal/Magnetic Space-Group Symmetrization &amp; SAWF</h3>
+<div class="table-scroll" role="region" tabindex="0" aria-label="structure and symmetry parameters"><table><thead><tr><th scope="col">Section / Key</th><th scope="col">Type / Allowed Values (Default)</th><th scope="col">Editions</th><th scope="col">Detailed Usage</th></tr></thead><tbody>
+<tr><td><code>[structure] atoms_frac</code></td><td>semicolon-separated <code>El fx fy fz</code></td><td>Python / Native</td><td>Inline fractional atomic coordinates, e.g. <code>Ga 0.0 0.0 0.0; As 0.25 0.25 0.25</code>. Choose one of <code>atoms_frac</code>, <code>poscar</code>, or <code>win</code>.</td></tr>
+<tr><td><code>[structure] poscar</code></td><td>path</td><td>Python / Native</td><td>Reads lattice, species, and atomic coordinates from a VASP <code>POSCAR</code> and verifies consistency with <code>model.hdf5</code> <code>lattice_A</code>.</td></tr>
+<tr><td><code>[structure] win</code></td><td>path</td><td>Python</td><td>Reads lattice, atomic coordinates, and <code>spinors</code> flag from a Wannier90 <code>.win</code> file.</td></tr>
+<tr><td><code>[structure] magnetic_moments</code></td><td>semicolon-separated <code>mx my mz</code> (optional)</td><td>Python / Native</td><td>Per-atom Cartesian magnetic moments (aligned with <code>atoms_frac</code>); activates magnetic space-group detection (axial-vector rotations + TR sign flip).</td></tr>
+<tr><td><code>[structure] cif</code> / <code>sha256</code> / <code>species_order</code></td><td>path / SHA-256 / element list</td><td>Python <code>cif_to_poscar</code></td><td>Converts an ordered crystal CIF to VASP POSCAR; <code>species_order</code> specifies every species in POTCAR order.</td></tr>
+<tr><td><code>[symmetry] spinor</code></td><td><code>true</code> | <code>false</code> (default <code>false</code>, or from <code>.win</code>)</td><td>Python / Native</td><td>Enables SU(2) spinor double-group representations and Kramers time reversal <i>i</i>σ<sub><i>y</i></sub><i>K</i> for SOC models.</td></tr>
+<tr><td><code>[symmetry] time_reversal</code></td><td><code>true</code> | <code>false</code> (default <code>true</code>)</td><td>Python / Native</td><td>Includes antiunitary time-reversal operations (including magnetic compound operations {<i>R</i>|τ}·<i>T</i>).</td></tr>
+<tr><td><code>[symmetry] symprec</code></td><td>positive float (default <code>1e-4</code>)</td><td>Python / Native</td><td>Fractional-coordinate and lattice tolerance for space-group detection.</td></tr>
+<tr><td><code>[symmetry] representation</code></td><td><code>bond_centers</code> | <code>orbitals</code> (default <code>bond_centers</code>)</td><td>Python / Native</td><td>Representation builder: <code>bond_centers</code> clusters displaced MLWF centers and fits exact site-local unitary frames <i>V<sub>k</sub></i>; <code>orbitals</code> builds analytic O(3) Wigner-D matrices from <code>projections</code>.</td></tr>
+<tr><td><code>[symmetry] projections</code></td><td>orbital spec string (for <code>representation=orbitals</code> or <code>sawf_fit</code>)</td><td>Python / Native</td><td>Specifies site-projected orbital angular momenta (e.g., <code>Si:sp3</code>, <code>Ga:s;p</code>, <code>Co:d</code>).</td></tr>
+<tr><td><code>[symmetry] spin_order</code></td><td><code>interleaved</code> | <code>blocked</code> (default <code>interleaved</code>)</td><td>Python / Native</td><td>Spinor basis ordering: interleaved <code>(↑,↓,↑,↓)</code> or blocked <code>(↑..↑,↓..↓)</code>.</td></tr>
+<tr><td><code>[symmetry] center_tol</code></td><td>positive float (default <code>0.03</code>)</td><td>Python / Native</td><td>Fractional-coordinate closure tolerance for Wannier centers under space-group operations in <code>bond_centers</code> mode.</td></tr>
+<tr><td><code>[symmetry] max_pre_residual_ev</code></td><td>positive float, eV (default <code>0.5</code>)</td><td>Python / Native</td><td>Safety gate: refuses to write output if the pre-symmetrization Hamiltonian covariance residual exceeds this threshold (guards against origin/structure mismatch).</td></tr>
+<tr><td><code>[symmetry] block_gap</code> / <code>unitarity_tol</code></td><td>floats (default <code>1e-3</code> / <code>1e-6</code>)</td><td>Native <code>sawf_fit</code></td><td>Irrep block-splitting gap threshold and unitarity acceptance tolerance for SAWF fitting.</td></tr>
+<tr><td><code>[symmetry] group_average</code> / <code>check_physical_spin</code></td><td><code>true</code> | <code>false</code></td><td>Native</td><td>Toggles real-space group averaging and enforces physical <code>spin_R</code> covariance auditing when spin operators are present.</td></tr>
+</tbody></table></div>
+
+<h3>6. <code>[orbital]</code> — Gauge-Invariant Orbital-Resolved Photocurrents</h3>
+<div class="table-scroll" role="region" tabindex="0" aria-label="orbital parameters"><table><thead><tr><th scope="col">Key</th><th scope="col">Type / Format</th><th scope="col">Editions</th><th scope="col">Detailed Usage</th></tr></thead><tbody>
+<tr><td><code>groups</code></td><td>semicolon-separated 0-based Wannier index groups (required)</td><td>Python / Native</td><td>Example: <code>0 1 2 3 4 5 6 7; 8 9 10 11 12 13 14 15</code> (splitting GaAs SOC's 16 orbitals into Ga vs As). Enforces a strict disjoint complete partition of <code>0..nw-1</code> and outputs <code>total</code>, each <code>group_i</code> channel, and a machine-precision <code>sum_rule_audit</code>.</td></tr>
+</tbody></table></div>
+
+<h3>7. <code>[wannier]</code> — Constrained Grassmann Disentanglement &amp; MLWF Localization</h3>
+<div class="table-scroll" role="region" tabindex="0" aria-label="wannier parameters"><table><thead><tr><th scope="col">Key</th><th scope="col">Type / Allowed Values (Default)</th><th scope="col">Editions</th><th scope="col">Detailed Usage</th></tr></thead><tbody>
+<tr><td><code>num_wann</code></td><td>positive integer</td><td>Python / Native</td><td>Target number of Wannier functions <i>n<sub>w</sub></i>.</td></tr>
+<tr><td><code>method</code></td><td><code>pwf</code> | <code>mlwf</code> | <code>both</code></td><td>Python / Native</td><td><code>pwf</code> runs constrained subspace disentanglement + trial-projection gauge; <code>mlwf</code> adds Marzari-Vanderbilt maximal localization; <code>both</code> saves both branches.</td></tr>
+<tr><td><code>subspace_optimizer</code> (or <code>optimizer</code>)</td><td><code>lbfgs</code> | <code>grassmann_cg</code> | <code>diis</code> | <code>relax</code> (default <code>lbfgs</code>)</td><td>Python / Native</td><td>Optimizer for constrained Ω<sub>I</sub> subspace disentanglement. Grassmann manifold <code>lbfgs</code> is recommended and converges far faster than classical <code>relax</code>.</td></tr>
+<tr><td><code>subspace_iterations</code></td><td>integer <code>0..10000</code> (default <code>600</code>)</td><td>Python / Native</td><td>Maximum iteration budget for subspace disentanglement.</td></tr>
+<tr><td><code>subspace_relaxation</code></td><td>float in <code>[0, 1)</code> (default <code>0.8</code>)</td><td>Python</td><td>Geodesic over-relaxation weight used only when <code>subspace_optimizer = relax</code>.</td></tr>
+<tr><td><code>conv_tol</code></td><td>positive float (default <code>1e-8</code>)</td><td>Native <code>sawf_fit</code></td><td>Convergence tolerance on subspace projection residual and localization gradient.</td></tr>
+<tr><td><code>frozen_min_ev</code> / <code>frozen_max_ev</code></td><td>floats, eV (optional)</td><td>Python / Native</td><td>Inner frozen energy window bounds: all Bloch states inside this interval are preserved exactly in the Wannier subspace.</td></tr>
+<tr><td><code>outer_min_ev</code> / <code>outer_max_ev</code></td><td>floats, eV (optional)</td><td>Python / Native</td><td>Outer disentanglement energy window bounds: only Bloch states inside this interval enter subspace construction.</td></tr>
+<tr><td><code>frozen_bands_1based</code> / <code>outer_bands_1based</code></td><td>two positive ints <code>b_start b_end</code> (e.g., <code>1 8</code>)</td><td>Python / Native</td><td>Exact 1-based band-index frozen/outer windows (mutually exclusive with energy windows); ideal for wide-gap 2D materials with dispersive conduction bands (e.g., bilayer hBN 6v2c).</td></tr>
+<tr><td><code>energy_reference</code></td><td><code>as_exported_eV</code>, etc.</td><td>Python <code>fit_imported</code></td><td>Declares the eigenvalue energy zero inside the raw HDF5 to prevent mismatched references.</td></tr>
+<tr><td><code>localization_iterations</code></td><td>integer <code>0..10000</code> (default <code>800</code>)</td><td>Python / Native</td><td>Maximum MLWF localization iterations (set to <code>0</code> when <code>method = pwf</code>).</td></tr>
+<tr><td><code>localization_solver</code></td><td><code>cg</code> | <code>graph_lbfgs10</code> | <code>chordal_lbfgs10</code></td><td>Python / Native</td><td>MLWF localization solver (conjugate gradient, graph L-BFGS, or chordal L-BFGS).</td></tr>
+<tr><td><code>synchronization_sweeps</code></td><td>positive integer (<code>&lt; localization_iterations</code>)</td><td>Python / Native</td><td>Global gauge-synchronization sweeps before localization to avoid poor local minima.</td></tr>
+<tr><td><code>select_projections</code> / <code>polar_projection_indices</code> / <code>source_projection_indices_1based</code></td><td>1-based integer lists</td><td>Python / Native</td><td>Selects a subset of trial orbitals or polar projection indices from raw <code>AMN_all_projections</code>.</td></tr>
+</tbody></table></div>
+
+<h3>8. <code>[wannier90]</code>, <code>[raw]</code> &amp; <code>[bloch]</code> — Raw DFT / Wannier90 Data Sources</h3>
+<div class="table-scroll" role="region" tabindex="0" aria-label="wannier90 raw bloch parameters"><table><thead><tr><th scope="col">Section / Key</th><th scope="col">Type / Allowed Values</th><th scope="col">Editions</th><th scope="col">Detailed Usage</th></tr></thead><tbody>
+<tr><td><code>[wannier90] seed</code></td><td>path prefix (e.g., <code>/path/to/Pt</code>)</td><td>Python / Native</td><td>Common Wannier90 prefix; loads <code>seed.win</code>, <code>seed.eig</code>, <code>seed.amn</code>, <code>seed.mmn</code> (and optional <code>seed.spn</code>).</td></tr>
+<tr><td><code>[wannier90] spin_mode</code></td><td><code>none</code> | <code>spinor</code> | <code>up</code> | <code>down</code></td><td>Python / Native</td><td>Explicit spin channel declaration cross-checked against <code>spinors</code> in <code>.win</code>.</td></tr>
+<tr><td><code>[wannier90] geometry</code></td><td><code>bulk</code> | <code>slab</code></td><td>Python / Native</td><td>3D bulk or 2D slab geometry (automatically removes vacuum-crossing normal self-links in slab mode).</td></tr>
+<tr><td><code>[wannier90] include_spin</code> / <code>spn_formatted</code> / <code>spn_sha256</code></td><td>bool / bool / SHA-256</td><td>Native</td><td>Reads <code>seed.spn</code> and exports physical <code>spin_R</code> into <code>model.hdf5</code> during <code>fit_from_w90</code>; <code>spn_formatted</code> selects ASCII vs Fortran unformatted binary.</td></tr>
+<tr><td><code>[wannier90] scalar_xml</code> / <code>scalar_sha256</code></td><td>path / SHA-256</td><td>Native / Python</td><td>Scalar self-consistent reference XML and digest for energy/charge cross-checks.</td></tr>
+<tr><td><code>[raw] file</code> / <code>sha256</code> / <code>channel</code></td><td>path / SHA-256 / <code>none|up|down|spinor</code></td><td>Native</td><td>VASP PAW-exported <code>worp_raw_matrices.hdf5</code> and spin channel for <code>fit_from_raw</code> and <code>*_from_raw</code> tasks.</td></tr>
+<tr><td><code>[raw] pool</code> / <code>pool_sha256</code> / <code>compression</code> / <code>compression_sha256</code></td><td>path / SHA-256 (optional)</td><td>Native</td><td>Pins orbital-pool and compression-map files with mandatory SHA-256 checks.</td></tr>
+<tr><td><code>[bloch] source</code> / <code>file</code> / <code>sha256</code> / <code>wavecar</code> / <code>vasprun</code></td><td><code>w90|raw|vasp</code> + paths/digests</td><td>Native <code>sawf_fit</code></td><td>Specifies Bloch-state source and integrity hashes for SAWF fitting.</td></tr>
+</tbody></table></div>
+
+<h3>9. <code>[output]</code> — Output Files, Directories &amp; Overwrite Protection</h3>
+<div class="table-scroll" role="region" tabindex="0" aria-label="output parameters"><table><thead><tr><th scope="col">Key</th><th scope="col">Type / Default</th><th scope="col">Editions</th><th scope="col">Detailed Usage</th></tr></thead><tbody>
+<tr><td><code>file</code></td><td>single-segment filename in working directory (required)</td><td>Python / Native</td><td>Main output filename (e.g., <code>shg.csv</code>, <code>qg.npz</code>, <code>qg.csv</code>, <code>model_sym.hdf5</code>). Rejects <code>/</code> or <code>..</code> traversal and refuses to overwrite existing files by default.</td></tr>
+<tr><td><code>audit</code></td><td>single-segment filename (default <code>symmetry_audit.json</code>)</td><td>Python / Native</td><td>JSON audit report emitted by <code>symmetrize_model</code> recording space-group order, pre/post covariance residuals, band RMS drift, and Wannier center drift.</td></tr>
+<tr><td><code>checkpoint</code></td><td>single-segment filename (optional)</td><td>Native <code>sawf_fit</code></td><td>Saves SAWF optimization checkpoints.</td></tr>
+<tr><td><code>directory</code> / <code>sheet_normal</code> / <code>save_k</code></td><td>directory path / <code>x|y|z</code> / bool</td><td>Python classic</td><td>Output folder, 2D slab normal axis (for converting bulk to sheet optical conductivity), and per-<i>k</i> diagnostic dump toggle.</td></tr>
+</tbody></table></div>
+
+<h3>10. Specialized &amp; Extended Sections (<code>[bands]</code>, <code>[dos]</code>, <code>[jdos]</code>, <code>[spin]</code>, <code>[transitions]</code>, <code>[broadening]</code>, <code>[band_path]</code>, <code>[slice]</code>, <code>[point]</code>, <code>[field]</code>, <code>[native]</code>, <code>[vasp]</code>, <code>[qe]</code>, <code>[cube]</code>, <code>[reference]</code>)</h3>
+<div class="table-scroll" role="region" tabindex="0" aria-label="specialized sections parameters"><table><thead><tr><th scope="col">Section</th><th scope="col">All Supported Keys</th><th scope="col">Usage &amp; Semantics</th></tr></thead><tbody>
+<tr><td><code>[bands]</code></td><td><code>outputs</code>, <code>points</code>, <code>points_sha256</code>, <code>mesh</code></td><td><code>outputs = energy</code> (plus optional orbital weights) controls <code>fit_imported</code> / <code>projected_bands</code> output; <code>points</code> or <code>mesh</code> sets interpolation coordinates.</td></tr>
+<tr><td><code>[dos]</code> / <code>[jdos]</code></td><td><code>mesh</code>, <code>energy_ev</code>, <code>sigma_ev</code>, <code>spin_factor</code>, <code>fermi_ev</code> (<code>jdos</code> only), <code>backend</code> (<code>cpu|cuda</code>), <code>scalar_xml</code>, <code>scalar_sha256</code></td><td>Python <code>projected_dos</code> / <code>projected_jdos</code> parameters writing <code>wannier_dos.csv</code> (with per-orbital PDOS) and <code>wannier_jdos.csv</code>.</td></tr>
+<tr><td><code>[spin]</code></td><td><code>seed</code>, <code>spn_sha256</code>, <code>degeneracy_ev</code> (<code>0 &lt; tol ≤ 1e-4</code>), <code>outputs</code> (<code>spin_expectation</code>, optional <code>orbital_spin</code>)</td><td>Computes spinor band spin expectation values, orbital-resolved spin, and diagnostic spin-current matrices in <code>projected_spin</code> / <code>projected_spin_current</code>.</td></tr>
+<tr><td><code>[transitions]</code></td><td><code>file</code>, <code>nk</code>, <code>spin_factor</code>, <code>volume_ang3</code></td><td>Native <code>jdos_from_transitions</code> / <code>linear_from_transitions</code> evaluates JDOS and linear dielectric spectra directly from precomputed transition tables (CPU/CUDA).</td></tr>
+<tr><td><code>[broadening]</code></td><td><code>spectral_type</code> (<code>gaussian|lorentzian</code>), <code>spectral_width_ev</code>, <code>sc_denominator_ev</code>, <code>shg_damping_ev</code>, <code>shg_k_step</code>, <code>linear_damping_ev</code>, <code>degenerate_subspaces</code>, <code>degeneracy_tolerance_ev</code>, <code>tau_fs</code></td><td>Python classic TB response workflow settings: main spectral width, shift-current denominator regularization, finite-difference SHG damping and <i>k</i>-step, linear damping, degeneracy tolerance, and injection-current relaxation time τ (fs).</td></tr>
+<tr><td><code>[band_path]</code></td><td><code>vertices</code>, <code>points_per_segment</code></td><td>High-symmetry band path: semicolon-separated <code>vertices</code> (e.g., <code>G 0 0 0; X 0.5 0 0.5; L 0.5 0.5 0.5</code>) and sample count per segment.</td></tr>
+<tr><td><code>[slice]</code></td><td><code>origin</code>, <code>vector_u</code>, <code>vector_v</code>, <code>shape</code>, <code>bands</code>, <code>transition</code>, <code>endpoint</code>, <code>optical_zero_tolerance</code></td><td>2D reciprocal-space slice diagnostics spanned by <code>origin</code>, <code>vector_u</code>, <code>vector_v</code> over <code>shape</code> grid; selects bands, valence/conduction transition pair, endpoint inclusion, and zero-matrix-element threshold.</td></tr>
+<tr><td><code>[point]</code> / <code>[field]</code></td><td><code>k_fractional</code>; <code>components</code></td><td>Single-<i>k</i> point diagnostics (<code>[point] k_fractional = kx ky kz</code>) and external-field tensor component contraction (<code>[field] components = xyz ...</code>).</td></tr>
+<tr><td><code>[native]</code> &amp; <code>[vasp]</code></td><td><code>wavecar</code>, <code>wavecar_sha256</code>, <code>vasprun</code>, <code>xml_sha256</code>, <code>waveder</code>, <code>poscar</code>, <code>potcar</code>, <code>outcar</code>, <code>hdf5</code>, <code>energy_tolerance_ev</code>, <code>occupation_tolerance</code>, <code>k_tolerance</code>, <code>lattice_tolerance_a</code>, <code>directory</code></td><td>VASP <code>WAVECAR</code> / <code>vasprun.xml</code> / <code>WAVEDER</code> / <code>PROCAR</code> ingestion, PAW raw preparation, and cross-file validation (<code>wavecar_eig</code>, <code>native_eig</code>, <code>prepare_vasp_paw</code>, <code>vasp_orbital_reference</code>); the four <code>*_tolerance*</code> keys set strict energy (eV), occupation, <i>k</i>-point, and lattice (Å) tolerances.</td></tr>
+<tr><td><code>[qe]</code> / <code>[cube]</code> / <code>[reference]</code></td><td><code>save_directory</code>, <code>manifest</code>, <code>manifest_sha256</code>, <code>points_per_cell</code>, <code>cells</code>, <code>orbital</code>, <code>component</code>, <code>xml_sha256</code>, <code>charge_sha256</code>, <code>momentum</code>, <code>momentum_sha256</code>, <code>transition_ev</code></td><td>Quantum ESPRESSO norm-conserving real-space <code>.cube</code> orbital export and independent velocity-matrix validation (<code>projected_cube</code>, <code>projected_velocity</code>, <code>validate_qe_velocity</code>).</td></tr>
+</tbody></table></div>
 </section>
 
 <section aria-labelledby="outputs">
 <h2 id="outputs">Geometry &amp; Responses</h2>
 <ul class="limits">
-<li><strong>Non-Abelian Sipe-Shkrebtii SHG &amp; χ<sup>(2)</sup> (<code>shg_ssg_from_model</code>):</strong> Outputs all 27 complex components of both $\sigma^{(2)}$ (A/V²) and $\chi^{(2)}$ (pm/V) with Lorentzian/Gaussian broadening and finite-temperature metallic terms; matches WannierNLQG 1.1.1 to <strong>0.78% ($\sigma$) / 1.36% ($\chi$)</strong> on GaAs SOC 12³.</li>
-<li><strong>Quantum Geometry (<code>quantum_geometry</code>):</strong> Berry curvature $\Omega^{ab}(k)$, Fubini-Study quantum metric $g_{ab}(k)$, and VBM→CBM shift vector $R^{a;b}(k)$.</li>
-<li><strong>Gauge-Invariant Orbital &amp; Spin Photocurrents (<code>orbital_photocurrent</code>, <code>spin_photocurrent</code>):</strong> Uses $J^{a,[O]} = \frac{1}{2}\{v^a, O\}$ with degenerate-subspace block traces; satisfies the orbital sum rule $\sum_\ell J^{(\ell)} = J_{\text{total}}$ to <strong>2.0×10<sup>−19</sup> A/V²</strong> (SC) and <strong>4.9×10<sup>−16</sup></strong> rel (linear).</li>
+<li><strong>Non-Abelian Sipe-Shkrebtii SHG &amp; χ<sup>(2)</sup> (<code>shg_ssg_from_model</code>):</strong> Uses full degenerate-subspace covariant derivatives (<i>A</i><sup>deg</sup>, <i>H</i><sup>deg</sup> commutators) and outputs all 27 complex components of σ<sup>(2)</sup> (A/V²) and χ<sup>(2)</sup> (pm/V) with Lorentzian/Gaussian broadening and finite-temperature metallic terms; matches WannierNLQG 1.1.1 to <strong>0.78% (σ) / 1.36% (χ)</strong> on GaAs SOC 12³.</li>
+<li><strong>Quantum Geometry (<code>quantum_geometry</code>):</strong> Occupied-manifold Berry curvature Ω<sup><i>ab</i></sup>(<i>k</i>) = −2 Im <i>Q<sub>ab</sub></i>(<i>k</i>) (Å²), Fubini-Study quantum metric <i>g<sub>ab</sub></i>(<i>k</i>) = Re <i>Q<sub>ab</sub></i>(<i>k</i>) (Å²), and VBM→CBM shift vector <i>R<sup>a;b</sup></i>(<i>k</i>) (Å). Inversion-symmetric Si Berry curvature vanishes to <code>2.45×10⁻¹⁴ Å²</code>.</li>
+<li><strong>Gauge-Invariant Orbital &amp; Spin Photocurrents (<code>orbital_photocurrent</code>, <code>spin_photocurrent</code>):</strong> Evaluates generalized current operators <i>J</i><sup><i>a</i>,[<i>O</i>]</sup> = ½ {<i>v<sup>a</sup></i>, <i>O</i>} with degenerate-subspace block traces; satisfies the orbital sum rule ∑<sub><i>ℓ</i></sub> <i>J</i><sup>(<i>ℓ</i>)</sup> = <i>J</i><sub>total</sub> to <strong>2.0×10<sup>−19</sup> A/V²</strong> (SC) and <strong>4.9×10<sup>−16</sup></strong> rel (linear).</li>
 </ul>
 </section>
 
 <section aria-labelledby="benchmarks">
 <h2 id="benchmarks">10-Material Benchmarks</h2>
-<p>Measured via PBS <code>8964.master</code> (<code>Exit_status = 0</code>) on 8 CPU threads + NVIDIA GeForce RTX 4070 (12 GB). On GaAs SOC 12³, Native RTX 4070 completes in <strong>2.12 s</strong> vs WannierNLQG 1.1.1's <strong>15.0 s</strong> (<strong>7.08× faster</strong>, 0.78% $\sigma$ / 1.36% $\chi$ rel L2); on 16³ (4096 k-points), Native RTX 4070 finishes in <strong>3.99 s</strong> (<strong>9.31×</strong> over 1T CPU).</p>
+<p>Measured via PBS <code>8964.master</code> (<code>Exit_status = 0</code>) on 8 CPU threads + NVIDIA GeForce RTX 4070 (12 GB); independent GaAs SOC WannierNLQG 1.1.1 reference from PBS <code>8436</code>. On GaAs SOC 12³, Native RTX 4070 completes in <strong>2.12 s</strong> vs WannierNLQG 1.1.1's <strong>15.0 s</strong> (<strong>7.08× faster</strong>, 0.78% σ<sub><i>xyz</i></sub> / 1.36% χ<sub><i>xyz</i></sub> rel L<sub>2</sub>); on 16³ (4096 <i>k</i>-points), Native RTX 4070 finishes in <strong>3.99 s</strong> (<strong>9.31×</strong> over 1T CPU).</p>
 <div class="table-scroll" role="region" tabindex="0" aria-label="10-material benchmark table"><table><thead><tr><th scope="col">Material</th><th scope="col">Dim</th><th scope="col">n<sub>w</sub>/n<sub>R</sub></th><th scope="col">Mesh</th><th scope="col">Py 1T (s)</th><th scope="col">Py 8T (s)</th><th scope="col">Py RTX4070</th><th scope="col">Nat 1T (s)</th><th scope="col">Nat 8T (s)</th><th scope="col">Nat RTX4070</th><th scope="col">Nat 8T/1T</th><th scope="col">Py vs Nat</th><th scope="col">CPU vs GPU</th></tr></thead><tbody>
 <tr><td><code>Si_sym</code></td><td>3D</td><td>8/6259</td><td>6³</td><td>1.85</td><td>0.68</td><td>2.33</td><td>5.23</td><td>0.74</td><td>1.21</td><td>7.04×</td><td>0 (1.6e-18)</td><td>0</td></tr>
 <tr><td><code>Si_raw</code></td><td>3D</td><td>8/2197</td><td>12³</td><td>4.04</td><td>1.68</td><td>4.54</td><td>15.95</td><td>2.05</td><td>2.42</td><td>7.80×</td><td>8.74e-12</td><td>5.98e-13</td></tr>
@@ -83,6 +273,16 @@ export MKL_THREADING_LAYER=SEQUENTIAL
 <p>Both editions have full feature parity across symmetry/SAWF, Grassmannian disentanglement, bands/DOS/PDOS/JDOS, linear optics, non-Abelian SHG-SSG &amp; χ<sup>(2)</sup>, quantum geometry, spin photocurrents, and orbital-resolved linear/SC/IC, with Python-vs-Native agreement of <code>1e-14</code> to <code>1e-12</code> across tested semiconductors and metals.</p>
 </section>
 
+<section aria-labelledby="troubleshoot">
+<h2 id="troubleshoot">Troubleshooting</h2>
+<div class="table-scroll" role="region" tabindex="0" aria-label="Troubleshooting table"><table><thead><tr><th scope="col">Symptom</th><th scope="col">Resolution</th></tr></thead><tbody>
+<tr><td><code>CUDA device or NVRTC unavailable</code></td><td>Check <code>CUDA_VISIBLE_DEVICES</code>, <code>LD_LIBRARY_PATH</code> for <code>libnvrtc.so.12</code> / <code>libcublas.so.12</code>, and GPU queue allocation (<code>ngpus=1</code>); WORP strictly refuses silent CPU fallback.</td></tr>
+<tr><td><code>spin_photocurrent requires spin_R</code></td><td>The target <code>model.hdf5</code> lacks physical spin operators; export <code>spin_R</code> from <code>.spn</code> during <code>fit_from_w90</code>.</td></tr>
+<tr><td><code>Wannier center not closed under space group</code></td><td>Verify that <code>[structure] atoms_frac</code> uses the same origin as the Wannier centers in <code>model.hdf5</code> and that <code>spinor = true</code> is set for SOC models.</td></tr>
+<tr><td>Poor OpenMP CPU scaling</td><td>Set <code>workers = N</code> in <code>worp.in</code> and export <code>MKL_THREADING_LAYER=SEQUENTIAL</code> + <code>MKL_NUM_THREADS=1</code> to eliminate nested <i>N</i>×<i>N</i> thread oversubscription.</td></tr>
+</tbody></table></div>
+</section>
+
 <section aria-labelledby="validation">
 <h2 id="validation">Validation &amp; Limits</h2>
 <ul class="limits">
@@ -94,5 +294,5 @@ export MKL_THREADING_LAYER=SEQUENTIAL
 
 <footer>WORP Documentation · Python 0.5.0.dev46+full366 / Native C++17 0.0.29-rc367</footer>
 </main>
-<aside class="toc"><nav aria-labelledby="toc-title"><h2 class="label" id="toc-title">On this page</h2><div class="toc-scroll"><ul><li><a href="#intro">Overview</a></li><li><a href="#workflow">Workflow</a></li><li><a href="#install">Install &amp; Parallelism</a></li><li><a href="#symmetry">Symmetry &amp; SAWF</a></li><li><a href="#config">worp.in Reference</a></li><li><a href="#outputs">Geometry &amp; Responses</a></li><li><a href="#benchmarks">10-Material Benchmarks</a></li><li><a href="#editions">Python vs Native C++17</a></li><li><a href="#validation">Validation &amp; Limits</a></li></ul></div></nav></aside>
+<aside class="toc"><nav aria-labelledby="toc-title"><h2 class="label" id="toc-title">On this page</h2><div class="toc-scroll"><ul><li><a href="#intro">Overview</a></li><li><a href="#workflow">Workflow</a></li><li><a href="#install">Install &amp; Parallelism</a></li><li><a href="#inputs">Inputs &amp; File Contracts</a></li><li><a href="#symmetry">Two-Stage Symmetry &amp; SAWF</a></li><li><a href="#config">Complete worp.in Reference</a></li><li><a href="#outputs">Geometry &amp; Responses</a></li><li><a href="#benchmarks">10-Material Benchmarks</a></li><li><a href="#editions">Python vs Native C++17</a></li><li><a href="#troubleshoot">Troubleshooting</a></li><li><a href="#validation">Validation &amp; Limits</a></li></ul></div></nav></aside>
 </div><script src="../docs.js" defer></script></body></html>
