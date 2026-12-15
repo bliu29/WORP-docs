@@ -114,6 +114,25 @@ audit = gaas_audit.json</code></pre>
 <tr><td><code>[tasks] sc_backend</code><br><code>ic_backend</code><br><code>shg_backend</code></td><td><code>python</code> / <code>native</code>（默认 <code>python</code>）</td><td>Python 经典流</td><td>经典 TB 工作流中显式锁定 SC / IC / SHG 求解器实现。</td></tr>
 <tr><td><code>[tasks] combine_spins</code></td><td><code>true</code> / <code>false</code>（默认 <code>false</code>）</td><td>Python 经典流</td><td>共线自旋模型（同时提供 <code>up_tb</code> 与 <code>down_tb</code>）计算完毕后是否自动合并自旋通道总响应。</td></tr>
 </tbody></table></div>
+<div class="example-block"><div class="example-title">worp.in 示例 · [pipeline] 与 [tasks]</div><pre><code># 写法 A：统一流水线入口（Python / 原生版通用）
+[pipeline]
+stage = shg_from_model
+method = ssg                              # 路由至非阿贝尔 Sipe-Shkrebtii SHG 引擎
+# 若为 projected_* 后处理阶段，还可指定来源投影模型与拟合配置：
+# stage = projected_dos
+# method = mlwf
+# data = worp_projected_model.hdf5
+# sha256 = &lt;64位小写十六进制SHA256&gt;
+# fit = fit_worp.in
+# fit_sha256 = &lt;64位小写十六进制SHA256&gt;
+
+# 写法 B：原生版或 Python 经典多任务入口（与 [pipeline] 二选一）
+# [tasks]
+# calculate = sc, ic, linear              # 原生版单任务如 shg_ssg_from_model / fit_from_w90
+# sc_backend = python
+# ic_backend = python
+# shg_backend = python
+# combine_spins = true</code></pre></div>
 
 <h3 id="cfg-compute">2. <code>[compute]</code> — 并行线程与 CPU/CUDA 硬件后端</h3>
 <div class="table-scroll" role="region" tabindex="0" aria-label="compute 参数表"><table class="param-table"><thead><tr><th scope="col">参数名</th><th scope="col">类型 / 允许取值（默认值）</th><th scope="col">适用版本</th><th scope="col">详细用法说明</th></tr></thead><tbody>
@@ -124,6 +143,21 @@ audit = gaas_audit.json</code></pre>
 <tr><td><code>k_batch</code></td><td>正整数（默认 <code>1</code>）</td><td>Python 经典流</td><td>GPU 每次批量处理的 k 点数量，越大显存占用越高但内核吞吐越高。</td></tr>
 <tr><td><code>shg_workers</code></td><td>正整数（默认 <code>1</code>）</td><td>Python 经典流</td><td>经典有限差分 SHG 模块的 CPU 进程/线程并行数。</td></tr>
 </tbody></table></div>
+<div class="example-block"><div class="example-title">worp.in 示例 · [compute]（CPU 多核 OpenMP 与 CUDA GPU）</div><pre><code># 示例 1：CPU 多核并行（运行原生版前请 export MKL_THREADING_LAYER=SEQUENTIAL）
+[compute]
+backend = cpu
+workers = 8
+
+# 示例 2：NVIDIA CUDA GPU 加速（严格零静默回退；Python 版 CUDA 模式 workers 须为 1）
+# [compute]
+# backend = cuda
+# workers = 1
+# use_gpu = true                          # 以下 4 项用于 Python 经典 TB 响应流
+# cuda_device = 0
+# device = cuda:0
+# precision = float64
+# k_batch = 64
+# shg_workers = 4</code></pre></div>
 
 <h3 id="cfg-model">3. <code>[model]</code> — 模型文件、费米能与自旋约定</h3>
 <div class="table-scroll" role="region" tabindex="0" aria-label="model 参数表"><table class="param-table"><thead><tr><th scope="col">参数名</th><th scope="col">类型 / 允许取值（默认值）</th><th scope="col">适用版本</th><th scope="col">详细用法说明</th></tr></thead><tbody>
@@ -139,6 +173,25 @@ audit = gaas_audit.json</code></pre>
 <tr><td><code>position_convention</code></td><td><code>convention_ii</code> | <code>convention_i</code></td><td>Python 经典流</td><td>Wannier 位置矩阵元傅里叶相位约定（默认采用 Wannier90/NLQG 标准 Convention II）。</td></tr>
 <tr><td><code>ws_distance</code></td><td><code>true</code> / <code>false</code></td><td>Python 经典流</td><td>是否启用 <code>wsvec.dat</code> 中的 Wigner-Seitz 最小距离平移修正。</td></tr>
 </tbody></table></div>
+<div class="example-block"><div class="example-title">worp.in 示例 · [model]（规范 HDF5 模型与经典 Wannier90 TB 模型）</div><pre><code># 示例 1：规范 HDF5 模型（推荐，Python / 原生版通用）
+[model]
+file = gaas_soc_model.hdf5
+sha256 = &lt;64位小写十六进制SHA256&gt;
+fermi_ev = 7.9366
+spin_factor = 1                           # SOC 旋量或单自旋通道填 1；无自旋简并体系填 2
+
+# 示例 2：Python 经典共线自旋 Wannier90 _tb.dat 工作流
+# [model]
+# source = wannier90
+# spin_mode = collinear                   # 可选 nonmagnetic | soc | collinear
+# up_tb = v2se2o_up_tb.dat
+# up_wsvec = v2se2o_up_wsvec.dat
+# down_tb = v2se2o_dn_tb.dat
+# down_wsvec = v2se2o_dn_wsvec.dat
+# spin_axis_cartesian = 0 0 1
+# position_convention = convention_ii
+# ws_distance = true
+# fermi_ev = 2.1500</code></pre></div>
 
 <h3 id="cfg-sampling">4. <code>[sampling]</code> — k 点网格、能量/光子网格、展宽与正则化</h3>
 <div class="table-scroll" role="region" tabindex="0" aria-label="sampling 参数表"><table class="param-table"><thead><tr><th scope="col">参数名</th><th scope="col">类型 / 允许取值（默认值）</th><th scope="col">适用版本</th><th scope="col">详细用法说明</th></tr></thead><tbody>
@@ -160,6 +213,29 @@ audit = gaas_audit.json</code></pre>
 <tr><td><code>degenerate_subspaces</code></td><td><code>true</code> / <code>false</code></td><td>原生 <code>scic_from_model</code></td><td>控制原生孤立带 <code>scic_from_model</code> 的简并处理检查开关；默认遇到简并点时显式报错拒绝，避免孤立带核误用。</td></tr>
 <tr><td><code>method</code></td><td><code>ssg</code>（可选）</td><td>Python / 原生</td><td>与 <code>[pipeline] method = ssg</code> 等价，可在 <code>shg_from_model</code> 下切换至 Sipe-Shkrebtii 引擎。</td></tr>
 </tbody></table></div>
+<div class="example-block"><div class="example-title">worp.in 示例 · [sampling]（SHG-SSG / 光电流 / DOS 采样配置）</div><pre><code># 示例 1：非阿贝尔 Sipe-Shkrebtii SHG &amp; χ(2) 完整采样配置
+[sampling]
+mesh = 12 12 12                           # 二维薄层如 hBN / V2Se2O 设为 18 18 1
+mesh_shift = 0.0 0.0 0.0
+photon_energy_ev = 0.2 4.2 0.1
+broadening_ev = 0.075
+low_frequency_broadening_ev = 0.075
+broadening_type = lorentzian              # 自旋/轨道光电流默认 gaussian
+intermediate_regularization_ev = 0.04     # 设为 0.0 可验证精确点群对称性抵消
+eta_correction = true
+degeneracy_threshold_ev = 1e-4
+temperature_k = 0.0                       # 金属体系可设为 300.0 启用费米-狄拉克与带内项
+method = ssg
+
+# 示例 2：其他阶段常用采样键（按对应任务按需选用）
+# points = kpath_points.txt               # 与 mesh 互斥
+# points_sha256 = &lt;64位小写十六进制SHA256&gt;
+# energy_ev = -8.0 8.0 0.05               # DOS / PDOS 电子能量网格
+# sigma_ev = 0.05                         # DOS / JDOS 高斯展宽
+# damping_ev = 0.05                       # 线性光学 / SCIC 阻尼展宽
+# eta1_ev = 0.05                          # 旧式 periodic_shg 基频展宽
+# eta2_ev = 0.05                          # 旧式 periodic_shg 倍频展宽
+# degenerate_subspaces = false            # 原生孤立带 scic_from_model 简并检查开关</code></pre></div>
 
 <h3 id="cfg-symmetry">5. <code>[structure]</code> 与 <code>[symmetry]</code> — 晶体/磁空间群对称化与 SAWF</h3>
 <div class="table-scroll" role="region" tabindex="0" aria-label="structure 与 symmetry 参数表"><table class="param-table"><thead><tr><th scope="col">节 / 参数名</th><th scope="col">类型 / 允许取值（默认值）</th><th scope="col">适用版本</th><th scope="col">详细用法说明</th></tr></thead><tbody>
@@ -179,11 +255,64 @@ audit = gaas_audit.json</code></pre>
 <tr><td><code>[symmetry] block_gap</code><br><code>unitarity_tol</code></td><td>浮点数（默认 <code>1e-3</code> / <code>1e-6</code>）</td><td>原生 <code>sawf_fit</code></td><td>SAWF 子空间不可约表示分块能隙阈值与幺正性验收容差。</td></tr>
 <tr><td><code>[symmetry] group_average</code><br><code>check_physical_spin</code></td><td><code>true</code> | <code>false</code></td><td>原生</td><td>是否执行实空间群平均，以及存在 <code>spin_R</code> 时是否强制审计物理自旋协变性。</td></tr>
 </tbody></table></div>
+<div class="example-block"><div class="example-title">worp.in 示例 · [structure] 与 [symmetry]（晶体/磁空间群对称化与 SAWF）</div><pre><code># 示例 1：GaAs SOC 键中心 MLWF 两阶段对称化（bond_centers 模式）
+[pipeline]
+stage = symmetrize_model
+[model]
+file = gaas_soc_raw.hdf5
+sha256 = &lt;64位小写十六进制SHA256&gt;
+[structure]
+atoms_frac = Ga 0.0 0.0 0.0; As 0.25 0.25 0.25
+# 也可用 poscar = POSCAR 或 win = gaas.win 替代 atoms_frac
+[symmetry]
+spinor = true
+time_reversal = true
+symprec = 1e-4
+representation = bond_centers
+spin_order = interleaved
+center_tol = 0.03
+max_pre_residual_ev = 1.0
+group_average = true
+check_physical_spin = true
+[output]
+file = gaas_soc_sym.hdf5
+audit = gaas_sym_audit.json
+
+# 示例 2：磁性晶体轨道投影表示 / SAWF 拟合附加键
+# [structure]
+# atoms_frac = Fe 0.0 0.0 0.0
+# magnetic_moments = 0.0 0.0 2.2
+# # CIF 转 POSCAR 阶段专用：cif = struct.cif / sha256 = &lt;SHA256&gt; / species_order = Ga As
+# [symmetry]
+# representation = orbitals
+# projections = Fe:s;p;d
+# block_gap = 1e-3
+# unitarity_tol = 1e-6</code></pre></div>
 
 <h3 id="cfg-orbital">6. <code>[orbital]</code> — 规范不变轨道分辨光电流</h3>
 <div class="table-scroll" role="region" tabindex="0" aria-label="orbital 参数表"><table class="param-table"><thead><tr><th scope="col">参数名</th><th scope="col">类型 / 格式</th><th scope="col">适用版本</th><th scope="col">详细用法说明</th></tr></thead><tbody>
 <tr><td><code>groups</code></td><td>分号分隔的 0-based 轨道索引分组（必填）</td><td>Python / 原生</td><td>例如 <code class="expr">0 1 2 3 4 5 6 7; 8 9 10 11 12 13 14 15</code>（将 GaAs SOC 的 16 个 Wannier 轨道按 Ga/As 拆分）。程序强制校验所有分组构成 <code>0..nw-1</code> 的严格无重叠完备划分，并自动输出 <code>total</code> 与各 <code>group_i</code> 通道以及求和定则审计报告（<code>sum_rule_audit</code>）。</td></tr>
 </tbody></table></div>
+<div class="example-block"><div class="example-title">worp.in 示例 · [orbital]（GaAs SOC 16 轨道按 Ga / As 拆分的规范不变轨道光电流）</div><pre><code>[pipeline]
+stage = orbital_photocurrent
+[model]
+file = gaas_soc_model.hdf5
+sha256 = &lt;64位小写十六进制SHA256&gt;
+fermi_ev = 7.9366
+spin_factor = 1
+[orbital]
+groups = 0 1 2 3 4 5 6 7; 8 9 10 11 12 13 14 15
+[sampling]
+mesh = 12 12 12
+photon_energy_ev = 1.0 4.0 0.1
+broadening_ev = 0.05
+broadening_type = gaussian
+degeneracy_threshold_ev = 1e-4
+[compute]
+backend = cuda
+workers = 1
+[output]
+file = gaas_orbital_pc.npz</code></pre></div>
 
 <h3 id="cfg-wannier">7. <code>[wannier]</code> — Grassmann 约束解缠与 MLWF 局域化</h3>
 <div class="table-scroll" role="region" tabindex="0" aria-label="wannier 参数表"><table class="param-table"><thead><tr><th scope="col">参数名</th><th scope="col">类型 / 允许取值（默认值）</th><th scope="col">适用版本</th><th scope="col">详细用法说明</th></tr></thead><tbody>
@@ -202,6 +331,35 @@ audit = gaas_audit.json</code></pre>
 <tr><td><code>synchronization_sweeps</code></td><td>正整数（<code>&lt; localization_iterations</code>）</td><td>Python / 原生</td><td>局域化前的全局规范同步（gauge synchronization）扫描轮数，可避免陷入局部极小。</td></tr>
 <tr><td><code>select_projections</code><br><code>polar_projection_indices</code><br><code>source_projection_indices_1based</code></td><td>1-based 整数列表</td><td>Python / 原生</td><td>从原始 <code>AMN_all_projections</code> 中按序号选取试探轨道子集或极化投影索引。</td></tr>
 </tbody></table></div>
+<div class="example-block"><div class="example-title">worp.in 示例 · [wannier]（Grassmann L-BFGS 解缠 + MLWF 局域化，含能量窗与能带序号窗）</div><pre><code>[tasks]
+calculate = fit_from_w90
+[wannier90]
+seed = ./Pt_soc
+spin_mode = spinor
+geometry = bulk
+[wannier]
+num_wann = 18
+method = both                             # 可选 pwf | mlwf | both
+subspace_optimizer = lbfgs                # 可选 lbfgs | grassmann_cg | diis | relax
+subspace_iterations = 600
+# subspace_relaxation = 0.8               # 仅 subspace_optimizer = relax 时生效
+conv_tol = 1e-8
+frozen_min_ev = -2.0
+frozen_max_ev = 11.5
+outer_min_ev = -6.0
+outer_max_ev = 22.0
+# 二维体系（如 bilayer hBN 6v2c）推荐改用精确 1-based 能带序号窗（与能量窗互斥）：
+# frozen_bands_1based = 1 8
+# outer_bands_1based = 1 16
+# energy_reference = as_exported_eV       # Python fit_imported 阶段声明能量零点
+localization_iterations = 800
+localization_solver = chordal_lbfgs10     # 可选 cg | graph_lbfgs10 | chordal_lbfgs10
+synchronization_sweeps = 20
+# select_projections = 1 2 3 4 5 6 7 8    # 按 1-based 序号选取部分试探投影
+# polar_projection_indices = 1 2 3 4
+# source_projection_indices_1based = 1 2 3 4 5 6 7 8
+[output]
+file = pt_soc_model.hdf5</code></pre></div>
 
 <h3 id="cfg-sources">8. <code>[wannier90]</code>、<code>[raw]</code> 与 <code>[bloch]</code> — 原始 DFT / W90 数据源</h3>
 <div class="table-scroll" role="region" tabindex="0" aria-label="wannier90 raw bloch 参数表"><table class="param-table"><thead><tr><th scope="col">节 / 参数名</th><th scope="col">类型 / 允许取值</th><th scope="col">适用版本</th><th scope="col">详细用法说明</th></tr></thead><tbody>
@@ -214,6 +372,40 @@ audit = gaas_audit.json</code></pre>
 <tr><td><code>[raw] pool</code><br><code>pool_sha256</code><br><code>compression</code><br><code>compression_sha256</code></td><td>路径 / SHA-256（可选）</td><td>原生</td><td>绑定轨道池与压缩映射文件及其完整性摘要。</td></tr>
 <tr><td><code>[bloch] source</code><br><code>file</code><br><code>sha256</code><br><code>wavecar</code><br><code>vasprun</code></td><td><code>w90|raw|vasp</code> 及路径/摘要</td><td>原生 <code>sawf_fit</code></td><td>为 SAWF 拟合指定 Bloch 态来源及对应哈希校验。</td></tr>
 </tbody></table></div>
+<div class="example-block"><div class="example-title">worp.in 示例 · [wannier90]、[raw] 与 [bloch] 数据源</div><pre><code># 示例 1：从 Wannier90（含物理自旋 .spn）构建 model.hdf5
+[tasks]
+calculate = fit_from_w90
+[wannier90]
+seed = ./gaas_soc
+spin_mode = spinor                        # none | spinor | up | down
+geometry = bulk                           # bulk | slab
+include_spin = true
+spn_formatted = false
+spn_sha256 = &lt;64位小写十六进制SHA256&gt;
+scalar_xml = ./vasprun_scf.xml
+scalar_sha256 = &lt;64位小写十六进制SHA256&gt;
+
+# 示例 2：从 VASP PAW 导出的原始矩阵 HDF5 拟合
+# [tasks]
+# calculate = fit_from_raw
+# [raw]
+# file = worp_raw_matrices.hdf5
+# sha256 = &lt;64位小写十六进制SHA256&gt;
+# channel = spinor                        # none | up | down | spinor
+# pool = orbital_pool.json
+# pool_sha256 = &lt;64位小写十六进制SHA256&gt;
+# compression = compression_map.json
+# compression_sha256 = &lt;64位小写十六进制SHA256&gt;
+
+# 示例 3：SAWF 拟合指定 Bloch 态来源
+# [bloch]
+# source = w90                            # w90 | raw | vasp
+# file = worp_raw_matrices.hdf5
+# sha256 = &lt;64位小写十六进制SHA256&gt;
+# wavecar = WAVECAR
+# wavecar_sha256 = &lt;64位小写十六进制SHA256&gt;
+# vasprun = vasprun.xml
+# vasprun_sha256 = &lt;64位小写十六进制SHA256&gt;</code></pre></div>
 
 <h3 id="cfg-output">9. <code>[output]</code> — 输出文件、目录与防覆盖安全契约</h3>
 <div class="table-scroll" role="region" tabindex="0" aria-label="output 参数表"><table class="param-table"><thead><tr><th scope="col">参数名</th><th scope="col">类型 / 默认值</th><th scope="col">适用版本</th><th scope="col">详细用法说明</th></tr></thead><tbody>
@@ -222,6 +414,17 @@ audit = gaas_audit.json</code></pre>
 <tr><td><code>checkpoint</code></td><td>单段文件名（可选）</td><td>原生 <code>sawf_fit</code></td><td>保存 SAWF 优化检查点。</td></tr>
 <tr><td><code>directory</code><br><code>sheet_normal</code><br><code>save_k</code></td><td>目录路径 / <code>x|y|z</code> / 布尔</td><td>Python 经典流</td><td>经典 TB 工作流输出目录、二维薄层法向轴（用于将体响应换算为二维片响应）及是否落盘逐 k 点贡献。</td></tr>
 </tbody></table></div>
+<div class="example-block"><div class="example-title">worp.in 示例 · [output]（输出文件、审计报告与二维片层法向）</div><pre><code># 规范流水线输出（必须为当前工作目录单段文件名，默认拒绝覆盖已有文件）
+[output]
+file = gaas_shg.csv
+audit = gaas_symmetry_audit.json          # symmetrize_model 审计 JSON
+# checkpoint = sawf_checkpoint.hdf5       # sawf_fit 优化检查点
+
+# Python 经典 TB 响应工作流输出配置
+# [output]
+# directory = ./results_hbn
+# sheet_normal = z                        # 二维薄层法向轴（x | y | z），自动换算片电导
+# save_k = false                          # 设为 true 时落盘逐 k 点贡献</code></pre></div>
 
 <h3 id="cfg-specialized">10. 专项与扩展配置节（<code>[bands]</code>、<code>[dos]</code>、<code>[jdos]</code>、<code>[spin]</code>、<code>[transitions]</code>、<code>[broadening]</code>、<code>[native]</code>、<code>[vasp]</code>、<code>[qe]</code>、<code>[cube]</code>、<code>[band_path]</code>、<code>[slice]</code>）</h3>
 <div class="table-scroll" role="region" tabindex="0" aria-label="扩展专项配置节参数表"><table class="spec-table"><thead><tr><th scope="col">配置节</th><th scope="col">全部支持键</th><th scope="col">用途与取值说明</th></tr></thead><tbody>
@@ -236,6 +439,109 @@ audit = gaas_audit.json</code></pre>
 <tr><td><code>[native]</code> &amp; <code>[vasp]</code></td><td><code>wavecar</code>, <code>wavecar_sha256</code>, <code>vasprun</code>, <code>xml_sha256</code>, <code>waveder</code>, <code>poscar</code>, <code>potcar</code>, <code>outcar</code>, <code>hdf5</code>, <code>energy_tolerance_ev</code>, <code>occupation_tolerance</code>, <code>k_tolerance</code>, <code>lattice_tolerance_a</code>, <code>directory</code></td><td>VASP <code>WAVECAR</code> / <code>vasprun.xml</code> / <code>WAVEDER</code> / <code>PROCAR</code> 诊断、原始 PAW 准备与跨文件一致性校验（<code>wavecar_eig</code>、<code>native_eig</code>、<code>prepare_vasp_paw</code>、<code>vasp_orbital_reference</code>）；四项 <code>*_tolerance*</code> 键分别设定能级（eV）、占据数、k 点坐标与晶格常数（Å）的严格核对阈值。</td></tr>
 <tr><td><code>[qe]</code> / <code>[cube]</code> / <code>[reference]</code></td><td><code>save_directory</code>, <code>manifest</code>, <code>manifest_sha256</code>, <code>points_per_cell</code>, <code>cells</code>, <code>orbital</code>, <code>component</code>, <code>xml_sha256</code>, <code>charge_sha256</code>, <code>momentum</code>, <code>momentum_sha256</code>, <code>transition_ev</code></td><td>Quantum ESPRESSO 模守恒赝势（NC）实空间轨道 <code>.cube</code> 导出与速度矩阵元独立验证（<code>projected_cube</code>、<code>projected_velocity</code>、<code>validate_qe_velocity</code>）：<code>save_directory</code> 为 QE <code>.save</code> 目录，<code>points_per_cell</code> / <code>cells</code> / <code>orbital</code> / <code>component</code> 控制 <code>.cube</code> 网格与导出轨道分量，<code>momentum</code> / <code>transition_ev</code> 绑定独立动量参考矩阵。</td></tr>
 </tbody></table></div>
+<div class="example-block"><div class="example-title">worp.in 示例 · 专项与扩展配置节（按对应阶段选用）</div><pre><code># 1) projected_bands / projected_dos / projected_jdos / projected_spin
+[bands]
+outputs = energy
+mesh = 12 12 12
+# points = kpath.txt
+# points_sha256 = &lt;SHA256&gt;
+
+[dos]
+mesh = 16 16 16
+energy_ev = -10.0 10.0 0.05
+sigma_ev = 0.05
+spin_factor = 1
+backend = cpu
+
+[jdos]
+mesh = 16 16 16
+energy_ev = 0.0 6.0 0.05
+sigma_ev = 0.05
+spin_factor = 1
+fermi_ev = 7.9366
+backend = cuda
+
+[spin]
+seed = ./gaas_soc
+spn_sha256 = &lt;SHA256&gt;
+degeneracy_ev = 1e-4
+outputs = spin_expectation, orbital_spin
+
+# 2) 原生预计算跃迁表（jdos_from_transitions / linear_from_transitions）
+[transitions]
+file = transitions.hdf5
+nk = 1728
+spin_factor = 1
+volume_ang3 = 45.18
+
+# 3) Python 经典 TB 响应展宽、高对称路径、二维切面与单点/外场诊断
+[broadening]
+spectral_type = gaussian
+spectral_width_ev = 0.05
+sc_denominator_ev = 0.04
+shg_damping_ev = 0.075
+shg_k_step = 1e-3
+linear_damping_ev = 0.05
+degenerate_subspaces = true
+degeneracy_tolerance_ev = 1e-4
+tau_fs = 10.0
+
+[band_path]
+vertices = G 0 0 0; X 0.5 0 0.5; W 0.5 0.25 0.75; L 0.5 0.5 0.5; G 0 0 0
+points_per_segment = 40
+
+[slice]
+origin = 0 0 0
+vector_u = 1 0 0
+vector_v = 0 1 0
+shape = 41 41
+bands = 1 8
+transition = 8 9
+endpoint = true
+optical_zero_tolerance = 1e-8
+
+[point]
+k_fractional = 0.25 0.25 0.0
+
+[field]
+components = xyz
+
+# 4) VASP WAVECAR/PAW 校验（[native] / [vasp]）与 QE NC 实空间/速度验证（[qe] / [cube] / [reference]）
+[native]
+wavecar = WAVECAR
+wavecar_sha256 = &lt;SHA256&gt;
+vasprun = vasprun.xml
+xml_sha256 = &lt;SHA256&gt;
+waveder = WAVEDER
+poscar = POSCAR
+potcar = POTCAR
+outcar = OUTCAR
+energy_tolerance_ev = 1e-4
+occupation_tolerance = 1e-4
+k_tolerance = 1e-6
+lattice_tolerance_a = 1e-5
+
+[vasp]
+directory = ./vasp_nscf
+hdf5 = worp_raw_matrices.hdf5
+
+[qe]
+save_directory = ./si.save
+manifest = qe_manifest.json
+manifest_sha256 = &lt;SHA256&gt;
+xml_sha256 = &lt;SHA256&gt;
+charge_sha256 = &lt;SHA256&gt;
+
+[cube]
+points_per_cell = 24 24 24
+cells = 2 2 2
+orbital = 0
+component = real
+
+[reference]
+momentum = qe_momentum.hdf5
+momentum_sha256 = &lt;SHA256&gt;
+transition_ev = 3.20</code></pre></div>
 </section>
 
 <section aria-labelledby="outputs">
