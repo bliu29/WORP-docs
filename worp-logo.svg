@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 216" role="img" aria-label="WORP">
+  <!-- W -->
+  <path fill="#0E2235" d="M10 6 H42 L67 130 L102 55 H128 L163 130 L188 6 H220 L182 175 H153 L115 92 L77 175 H48 Z"/>
+  <!-- O (main ring) -->
+  <path fill="none" stroke="#0E2235" stroke-width="28" stroke-linecap="butt" d="M411.19 106.36 A70.5 70.5 0 1 1 336.36 20.27"/>
+  <!-- O (refined deep-blue accent arc & center dot) -->
+  <path fill="none" stroke="#1B5E91" stroke-width="28" stroke-linecap="butt" d="M353.53 20.87 A70.5 70.5 0 0 1 412.96 88.04"/>
+  <circle cx="342.5" cy="90.5" r="12.5" fill="#1B5E91"/>
+  <!-- R -->
+  <path fill="#0E2235" fill-rule="evenodd" d="M465 6 H537 A48 48 0 0 1 554.5 98.8 L592 175 H560.5 L525.5 102 H493 V175 H465 Z M493 34 V74 H537 A20 20 0 0 0 537 34 Z"/>
+  <!-- P -->
+  <path fill="#0E2235" fill-rule="evenodd" d="M629 6 H701 A48 48 0 0 1 701 102 H657 V175 H629 Z M657 34 V74 H701 A20 20 0 0 0 701 34 Z"/>
+  <!-- Bottom dual-tone accent bar -->
+  <rect x="10" y="200" width="532" height="8" rx="4" fill="#0E2235"/>
+  <rect x="561" y="200" width="188" height="8" rx="4" fill="#1B5E91"/>
+</svg>
