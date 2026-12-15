@@ -12,7 +12,6 @@
 <h1 id="intro">简介与架构</h1>
 <p>WORP（Wannier Optical Response Package）是一套面向凝聚态物理与计算材料学的自主 Wannier 建模、晶体/磁空间群对称化、量子几何与线性/非线性光学响应计算软件包。软件不依赖外部 <code>Wannier90</code>、<code>Postw90</code>、<code>WannierNLQG</code>、<code>WannierBerri</code>、<code>spglib</code> 或 <code>irrep</code> 作为运行时求解器，同步交付 <strong>Python 版（<code>0.5.0.dev46+full366</code>）</strong> 与 <strong>原生 C++17 高性能版（<code>0.0.29-rc367</code>）</strong>。</p>
 <p>两套实现共享一致的 <code>worp.in</code> 配置契约与 HDF5 模型格式，全面支持 <strong>CPU 多核并行</strong>（由 <code>[compute] workers = N</code> 驱动外层 OpenMP / Python 线程并行处理 <i>k</i> 点）与 <strong>NVIDIA CUDA GPU 加速</strong>（CuPy CUDA 12 与原生 NVRTC 运行时 JIT 编译内核），并遵循<strong>零静默回退</strong>原则：当请求 <code>backend = cuda</code> 而 GPU/驱动不可用时，程序立即以非零状态码报错退出。</p>
-<figure><img src="./bands.svg" alt="Wannier 能带插值示意图"><figcaption>Wannier 实空间紧束缚插值与光学响应流程示意。</figcaption></figure>
 </section>
 
 <section aria-labelledby="workflow">
