@@ -1,18 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="WORP">
   <rect width="64" height="64" rx="14" fill="#1B1918"/>
   <g transform="translate(-62.19 7.1125) scale(.275)">
-  <!-- O: constant-width, parallel-sided gaps -->
-  <defs>
-    <clipPath id="ring-main" clipPathUnits="userSpaceOnUse">
-      <rect x="0" y="0" width="334.5" height="182"/>
-      <rect x="334.5" y="105" width="100" height="77"/>
-    </clipPath>
-    <clipPath id="ring-accent" clipPathUnits="userSpaceOnUse">
-      <rect x="350.5" y="0" width="80" height="89"/>
-    </clipPath>
-  </defs>
-  <circle cx="342.5" cy="90.5" r="70.5" fill="none" stroke="#F6EDE2" stroke-width="28" clip-path="url(#ring-main)"/>
-  <circle cx="342.5" cy="90.5" r="70.5" fill="none" stroke="#3A82BC" stroke-width="28" clip-path="url(#ring-accent)"/>
+  <!-- O: filled arcs with explicit parallel cut faces, without SVG clipping. -->
+  <path fill="#F6EDE2" d="M 334.5 6.37955 A 84.5 84.5 0 1 0 425.74662 105 L 397.10769 105 A 56.5 56.5 0 1 1 334.5 34.56924 Z"/>
+  <path fill="#3A82BC" d="M 350.5 6.37955 A 84.5 84.5 0 0 1 426.98669 89 L 398.98008 89 A 56.5 56.5 0 0 0 350.5 34.56924 Z"/>
   <circle cx="342.5" cy="90.5" r="12.5" fill="#3A82BC"/>
   </g>
 </svg>

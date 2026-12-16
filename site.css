@@ -150,3 +150,18 @@ details > summary::-webkit-details-marker { display: none; }
   .home-block,.section-title,.steps li { min-width:0; }
   .steps strong { overflow-wrap:anywhere; }
 }
+
+/* Keep mobile WebKit within its layout viewport without restricting pinch zoom. */
+@media (max-width:780px){
+  html { -webkit-text-size-adjust:100%; text-size-adjust:100%; max-inline-size:100%; overflow-x:clip; }
+  body { max-inline-size:100%; }
+  .top,.top-row,.home-sticky,.docs-layout,main.homepage { box-sizing:border-box; max-inline-size:100%; min-inline-size:0; }
+  .top-row { padding-top:calc(8px + env(safe-area-inset-top,0px)); }
+  .top nav { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:4px 10px; }
+  .top nav a { min-inline-size:0; white-space:normal; overflow-wrap:anywhere; }
+  .landing,.landing .eyebrow,.landing .full-name,.landing p { min-inline-size:0; max-inline-size:100%; white-space:normal; overflow-wrap:anywhere; }
+  .top .brand img,.hero-mark img { max-inline-size:100%; height:auto; }
+}
+@media (max-width:430px){
+  .top nav { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
