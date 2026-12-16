@@ -124,3 +124,8 @@ html:lang(zh){--sans:"WORP Inter Latin","WORP Zhuque","FangSong",serif;--display
 .numbered-toc summary { display: block; list-style: none; }
 .numbered-toc summary::marker { content: ""; }
 .numbered-toc summary::-webkit-details-marker { display: none; }
+
+/* Suppress browser disclosure triangles throughout the manual, keeping details interactive. */
+details > summary { display: block; list-style: none; }
+details > summary::marker { content: ""; }
+details > summary::-webkit-details-marker { display: none; }

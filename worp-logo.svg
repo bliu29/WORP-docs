@@ -1,5 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1600" height="640" viewBox="0 0 800 320" role="img" aria-label="WORP">
   <rect width="800" height="320" fill="#1B1918"/>
+  <rect x="7" y="7" width="786" height="306" fill="none" stroke="#FFFFFF" stroke-width="4"/>
   <g transform="translate(96 87.2) scale(0.8)">
 
   <!-- W -->
