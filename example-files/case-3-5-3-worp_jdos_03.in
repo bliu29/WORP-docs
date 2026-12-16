@@ -1,0 +1,18 @@
+[tasks]
+calculate = jdos_from_transitions
+
+[transitions]
+file = transitions.dat
+nk = 64
+volume_ang3 = 45
+spin_factor = 1
+
+[sampling]
+photon_energy_ev = 0.2 4.2 0.1
+damping_ev = 0.1
+
+[compute]
+backend = cpu
+
+[output]
+file = jdos.csv

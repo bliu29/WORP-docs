@@ -1,0 +1,27 @@
+[pipeline]
+stage = prepare_vasp_paw
+
+[vasp]
+directory = AA
+mesh = 9 9 1
+band_range_1based = 3 14
+ae_cut_factor = 8
+
+[geometry]
+kind = slab
+normal_axis = 2
+
+[trials]
+orbitals = *:px,py,pz,s
+width_a = .61
+support_a = .9959292143565783
+select_1based = 3 7 9 10 11 13 14 15
+
+[compute]
+backend = cpu
+workers = 1
+memory_gib = 24
+
+[output]
+cache_directory = cache
+file = worp_raw_matrices.hdf5

@@ -1,0 +1,11 @@
+[pipeline]
+stage = projected_velocity
+data = worp_projected_model.hdf5
+fit = fit.in
+method = mlwf
+
+[qe]
+save_directory = train/si.save
+
+[bands]
+points = independent.dat

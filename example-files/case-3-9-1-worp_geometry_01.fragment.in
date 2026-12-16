@@ -1,0 +1,19 @@
+[pipeline]
+stage = quantum_geometry
+
+[model]
+file = gaas_sym.hdf5
+fermi_ev = 7.9366
+
+[sampling]
+mesh = 4 4 4
+mesh_shift = 0 0 0
+degeneracy_threshold_ev = 1e-4
+intermediate_regularization_ev = 0.04
+
+[compute]
+backend = cpu
+workers = 2
+
+[output]
+file = qg.csv

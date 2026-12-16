@@ -1,0 +1,12 @@
+[pipeline]
+stage = projected_cube
+data = worp_projected_model.hdf5
+fit = fit.in
+method = mlwf
+
+[cube]
+save_directory = si.save
+points_per_cell = 20 20 20
+cells = 3 3 3
+orbital = 1
+component = density

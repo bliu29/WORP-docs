@@ -1,0 +1,5 @@
+[pipeline]
+stage = vasp_orbital_reference
+
+[vasp]
+directory = scf

@@ -1,0 +1,12 @@
+[pipeline]
+stage = cif_to_poscar
+
+[structure]
+cif = GaAs.cif
+species_order = Ga As
+
+[compute]
+backend = cpu
+
+[output]
+file = POSCAR

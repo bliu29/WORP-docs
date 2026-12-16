@@ -1,0 +1,41 @@
+[tasks]
+calculate = sawf_fit
+
+[wannier90]
+seed = sample
+spin_mode = spinor
+geometry = bulk
+
+[bloch]
+source = bloch_hdf5
+file = bloch.hdf5
+
+[structure]
+win = sample.win
+
+[symmetry]
+projections = Ga:s; As:p
+spinor = true
+spin_order = interleaved
+time_reversal = true
+symprec = 1e-4
+block_gap = 0.001
+unitarity_tol = 0.005
+group_average = true
+max_pre_residual_ev = 0.5
+
+[wannier]
+num_wann = 8
+optimizer = grassmann_cg
+subspace_iterations = 200
+localization_iterations = 200
+conv_tol = 1e-7
+
+[compute]
+backend = cpu
+workers = 2
+
+[output]
+file = model.hdf5
+checkpoint = fit_checkpoint.hdf5
+audit = audit.json

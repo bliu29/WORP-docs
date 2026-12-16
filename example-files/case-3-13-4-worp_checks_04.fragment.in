@@ -1,0 +1,16 @@
+[pipeline]
+stage = validate_qe_velocity
+data = worp_projected_model.hdf5
+fit = fit.in
+method = mlwf
+
+[qe]
+save_directory = train/si.save
+
+[bands]
+points = independent.dat
+
+[reference]
+save_directory = holdout/si.save
+momentum = momentum.dat
+transition_ev = 0.1 5

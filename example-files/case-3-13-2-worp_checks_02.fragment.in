@@ -1,0 +1,12 @@
+[tasks]
+calculate = wavecar_eig
+
+[vasp]
+wavecar = WAVECAR
+xml = vasprun.xml
+
+[compute]
+backend = cpu
+
+[output]
+file = wave.csv

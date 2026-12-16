@@ -1,0 +1,17 @@
+[tasks]
+calculate = dos_from_model
+
+[model]
+file = gaas_soc.hdf5
+spin_factor = 1
+
+[sampling]
+mesh = 4 4 4
+energy_ev = 0.0 10.0 1.0
+sigma_ev = 0.1
+
+[compute]
+backend = cpu
+
+[output]
+file = dos.csv

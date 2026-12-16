@@ -1,0 +1,16 @@
+[pipeline]
+stage = fit_imported
+data = worp_raw_matrices.hdf5
+
+[wannier]
+method = both
+num_wann = 4
+energy_reference = as_exported_eV
+outer_max_ev = 6.5
+frozen_max_ev = 6.5
+subspace_iterations = 4000
+localization_iterations = 1200
+source_projection_indices_1based = 1 2 3 4
+
+[bands]
+outputs = energy

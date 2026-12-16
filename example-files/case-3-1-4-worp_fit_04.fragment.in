@@ -1,0 +1,19 @@
+[tasks]
+calculate = fit_from_raw
+
+[compute]
+backend = cpu
+workers = 4
+
+[raw]
+file = worp_raw_matrices.hdf5
+channel = none
+
+[wannier]
+method = pwf
+frozen_bands_1based = 1 8
+outer_bands_1based = 1 8
+subspace_iterations = 0
+
+[output]
+file = model.hdf5

@@ -1,0 +1,27 @@
+[tasks]
+calculate = jdos
+
+[model]
+source = wannier90
+spin_mode = nonmagnetic
+tb = two.dat
+ws_distance = true
+wsvec = ws.dat
+position_convention = standard_hermitian
+fermi_ev = 0
+spin_factor = 1
+
+[compute]
+backend = cpu
+
+[sampling]
+mesh = 3 2 1
+photon_energy_ev = 0.2 3.0 0.2
+temperature_k = 0
+
+[broadening]
+spectral_type = gaussian
+spectral_width_ev = 0.08
+
+[output]
+directory = jdos_out

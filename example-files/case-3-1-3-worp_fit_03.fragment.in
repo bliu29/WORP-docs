@@ -1,0 +1,9 @@
+[pipeline]
+stage = projected_bands
+data = worp_projected_model.hdf5
+fit = fit.in
+method = mlwf
+
+[bands]
+mesh = 4 4 4
+outputs = energy orbital_weights

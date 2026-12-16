@@ -1,0 +1,17 @@
+[pipeline]
+stage = projected_spin_current
+data = worp_projected_model.hdf5
+fit = fit.in
+method = mlwf
+
+[spin]
+seed = Pt
+
+[sampling]
+mesh = 4 4 4
+
+[compute]
+backend = cpu
+
+[output]
+file = spin.csv

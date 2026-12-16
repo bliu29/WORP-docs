@@ -1,0 +1,7 @@
+[pipeline]
+stage = import_wannier90
+
+[wannier90]
+seed = Si
+spin_mode = none
+geometry = bulk

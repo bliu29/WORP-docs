@@ -1,0 +1,20 @@
+[compute]
+backend = cpu
+
+[model]
+file = atom.h5
+fermi_ev = 0
+spin_factor = 1
+
+[sampling]
+mesh = 1 1 1
+mesh_shift = 0 0 0
+photon_energy_ev = 0 2.1 .1
+eta1_ev = .04
+eta2_ev = 0.08
+
+[output]
+file = shg.csv
+
+[tasks]
+calculate = chi_from_model

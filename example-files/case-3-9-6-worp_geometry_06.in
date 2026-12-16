@@ -1,0 +1,22 @@
+[tasks]
+calculate = bands
+
+[model]
+source = wannier90
+spin_mode = nonmagnetic
+tb = two.dat
+ws_distance = true
+wsvec = ws.dat
+position_convention = standard_hermitian
+fermi_ev = 0
+spin_factor = 1
+
+[compute]
+backend = cpu
+
+[band_path]
+vertices = 0 0 0; 0.25 0 0; 0.5 0 0
+points_per_segment = 4
+
+[output]
+directory = bands_out

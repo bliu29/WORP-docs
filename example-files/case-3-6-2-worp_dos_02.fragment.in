@@ -1,0 +1,12 @@
+[pipeline]
+stage = projected_dos
+data = worp_projected_model.hdf5
+fit = fit.in
+method = mlwf
+
+[dos]
+mesh = 4 4 4
+energy_ev = -20 16 0.05
+sigma_ev = 0.13
+spin_factor = 1
+backend = cpu
