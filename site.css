@@ -129,3 +129,24 @@ html:lang(zh){--sans:"WORP Inter Latin","WORP Zhuque","FangSong",serif;--display
 details > summary { display: block; list-style: none; }
 details > summary::marker { content: ""; }
 details > summary::-webkit-details-marker { display: none; }
+
+/* Keep the logo, actions and menu in separate rows on narrow phones. */
+@media (max-width:780px){
+  body { overflow-x:clip; }
+  .top { width:100%; }
+  .top-row { grid-template-columns:minmax(0,1fr) auto; column-gap:8px; row-gap:6px;
+    padding:8px max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left)); }
+  .top .brand { grid-column:1; grid-row:1; justify-self:start; min-width:0; max-width:100%;
+    height:36px; align-items:center; }
+  .top .brand img { display:block; flex:none; width:clamp(88px,27vw,109px);
+    max-width:100%; height:auto; object-fit:contain; }
+  .top .locale-actions { grid-column:2; grid-row:1; gap:6px; }
+  .top .site-locale,.top .get { display:inline-flex; align-items:center; min-height:32px;
+    padding:4px 8px; font-size:.9rem; line-height:1.25; }
+  .top nav { grid-column:1/-1; grid-row:2; min-width:0; gap:4px 12px; font-size:.88rem; }
+  .top nav a { padding-block:3px; text-underline-offset:4px; }
+  .home-sticky>.home-rail,.docs-layout>aside { top:calc(var(--site-bar-height) + 1px); }
+  .home-sticky>main,.docs-layout>main { min-width:0; max-width:100%; }
+  .home-block,.section-title,.steps li { min-width:0; }
+  .steps strong { overflow-wrap:anywhere; }
+}
