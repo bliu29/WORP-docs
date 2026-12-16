@@ -1,13 +1,25 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="760" height="182" viewBox="0 0 760 182" role="img" aria-label="WORP">
+<svg xmlns="http://www.w3.org/2000/svg" width="872" height="208" viewBox="0 0 872 208" role="img" aria-label="WORP">
+  <rect width="872" height="208" rx="23" fill="#1B1918"/>
+  <g transform="translate(95.9 22.1) scale(0.895)">
+
   <!-- W -->
-  <path fill="#FAF8F4" d="M10 6 H42 L67 130 L102 55 H128 L163 130 L188 6 H220 L182 175 H153 L115 92 L77 175 H48 Z"/>
-  <!-- O (main ring) -->
-  <path fill="none" stroke="#FAF8F4" stroke-width="28" stroke-linecap="butt" d="M411.19 106.36 A70.5 70.5 0 1 1 336.36 20.27"/>
-  <!-- O (deep sapphire accent arc & center dot) -->
-  <path fill="none" stroke="#3A82BC" stroke-width="28" stroke-linecap="butt" d="M353.53 20.87 A70.5 70.5 0 0 1 412.96 88.04"/>
+  <path fill="#F6EDE2" d="M10 6 H42 L67 130 L102 55 H128 L163 130 L188 6 H220 L182 175 H153 L115 92 L77 175 H48 Z"/>
+  <!-- O: constant-width, parallel-sided gaps -->
+  <defs>
+    <clipPath id="ring-main" clipPathUnits="userSpaceOnUse">
+      <rect x="0" y="0" width="334.5" height="182"/>
+      <rect x="334.5" y="105" width="100" height="77"/>
+    </clipPath>
+    <clipPath id="ring-accent" clipPathUnits="userSpaceOnUse">
+      <rect x="350.5" y="0" width="80" height="89"/>
+    </clipPath>
+  </defs>
+  <circle cx="342.5" cy="90.5" r="70.5" fill="none" stroke="#F6EDE2" stroke-width="28" clip-path="url(#ring-main)"/>
+  <circle cx="342.5" cy="90.5" r="70.5" fill="none" stroke="#3A82BC" stroke-width="28" clip-path="url(#ring-accent)"/>
   <circle cx="342.5" cy="90.5" r="12.5" fill="#3A82BC"/>
   <!-- R -->
-  <path fill="#FAF8F4" fill-rule="evenodd" d="M465 6 H537 A48 48 0 0 1 554.5 98.8 L592 175 H560.5 L525.5 102 H493 V175 H465 Z M493 34 V74 H537 A20 20 0 0 0 537 34 Z"/>
+  <path fill="#F6EDE2" fill-rule="evenodd" d="M465 6 H537 A48 48 0 0 1 554.5 98.8 L592 175 H560.5 L525.5 102 H493 V175 H465 Z M493 34 V74 H537 A20 20 0 0 0 537 34 Z"/>
   <!-- P -->
-  <path fill="#FAF8F4" fill-rule="evenodd" d="M629 6 H701 A48 48 0 0 1 701 102 H657 V175 H629 Z M657 34 V74 H701 A20 20 0 0 0 701 34 Z"/>
+  <path fill="#F6EDE2" fill-rule="evenodd" d="M629 6 H701 A48 48 0 0 1 701 102 H657 V175 H629 Z M657 34 V74 H701 A20 20 0 0 0 701 34 Z"/>
+  </g>
 </svg>

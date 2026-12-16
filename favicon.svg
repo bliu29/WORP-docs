@@ -1,6 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#0E2235"/>
-  <path fill="none" stroke="#F8FAFC" stroke-width="7.5" stroke-linecap="butt" d="M50.03 36.16 A18.5 18.5 0 1 1 30.39 13.57"/>
-  <path fill="none" stroke="#3A82BC" stroke-width="7.5" stroke-linecap="butt" d="M34.89 13.73 A18.5 18.5 0 0 1 50.49 31.35"/>
-  <circle cx="32" cy="32" r="3.8" fill="#3A82BC"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="WORP">
+  <rect width="64" height="64" rx="14" fill="#1B1918"/>
+  <g transform="translate(-62.19 7.1125) scale(.275)">
+  <!-- O: constant-width, parallel-sided gaps -->
+  <defs>
+    <clipPath id="ring-main" clipPathUnits="userSpaceOnUse">
+      <rect x="0" y="0" width="334.5" height="182"/>
+      <rect x="334.5" y="105" width="100" height="77"/>
+    </clipPath>
+    <clipPath id="ring-accent" clipPathUnits="userSpaceOnUse">
+      <rect x="350.5" y="0" width="80" height="89"/>
+    </clipPath>
+  </defs>
+  <circle cx="342.5" cy="90.5" r="70.5" fill="none" stroke="#F6EDE2" stroke-width="28" clip-path="url(#ring-main)"/>
+  <circle cx="342.5" cy="90.5" r="70.5" fill="none" stroke="#3A82BC" stroke-width="28" clip-path="url(#ring-accent)"/>
+  <circle cx="342.5" cy="90.5" r="12.5" fill="#3A82BC"/>
+  </g>
 </svg>
