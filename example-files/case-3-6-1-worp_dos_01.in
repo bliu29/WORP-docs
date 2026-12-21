@@ -1,17 +1,22 @@
 [tasks]
-calculate = dos_from_model
+calculate = dos pdos
 
 [model]
-file = gaas_soc.hdf5
-spin_factor = 1
+file = model.hdf5
+group = auto
 
 [sampling]
-mesh = 4 4 4
-energy_ev = 0.0 10.0 1.0
-sigma_ev = 0.1
+mesh = 12 12 12
+shift = 0 0 0
+
+[dos]
+range_ev = -5 5
+count = 501
+width_ev = 0.05
 
 [compute]
 backend = cpu
+workers = 1
 
 [output]
-file = dos.csv
+directory = dos_pdos_cpu

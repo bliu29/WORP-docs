@@ -1,5 +1,23 @@
-[pipeline]
-stage = vasp_orbital_reference
+[tasks]
+calculate = check_model
 
-[vasp]
-directory = scf
+[model]
+file = model.hdf5
+group = flat
+
+[reference]
+file = ../reference/C_soc/operators.hdf5
+source = independent
+band_check = bands.json
+
+[validation]
+energy_ev = 0.003
+velocity_m_s = 1000
+dipole_a = 0.01
+degeneracy_ev = 1e-7
+
+tail_distance_a = 10
+max_tail_fraction = 0.05
+
+[output]
+file = operators.json

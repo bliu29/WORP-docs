@@ -1,17 +1,21 @@
-[pipeline]
-stage = projected_spin_current
-data = worp_projected_model.hdf5
-fit = fit.in
-method = mlwf
+[tasks]
+calculate = check_model
 
-[spin]
-seed = Pt
+[model]
+file = model.hdf5
+group = flat
 
-[sampling]
-mesh = 4 4 4
+[reference]
+file = ../reference/C_soc/operators.hdf5
+source = independent
+band_check = bands.json
 
-[compute]
-backend = cpu
+[validation]
+energy_ev = 0.003
+velocity_m_s = 1000
+dipole_a = 0.01
+degeneracy_ev = 1e-7
+spin = 0.01
 
 [output]
-file = spin.csv
+file = operators_spin.json

@@ -1,19 +1,23 @@
-[pipeline]
-stage = quantum_geometry
+[tasks]
+calculate = geometry
 
 [model]
-file = gaas_sym.hdf5
-fermi_ev = 7.9366
+file = model.hdf5
+group = auto
 
 [sampling]
-mesh = 4 4 4
-mesh_shift = 0 0 0
-degeneracy_threshold_ev = 1e-4
-intermediate_regularization_ev = 0.04
+mesh = 12 12 12
+shift = 0 0 0
+
+[response]
+fermi_ev = 0.0
+spin_factor = 1
+broadening_ev = 0.04
+validation = operators.json
 
 [compute]
 backend = cpu
-workers = 2
+workers = 1
 
 [output]
-file = qg.csv
+directory = geometry_cpu

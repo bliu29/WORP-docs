@@ -1,18 +1,25 @@
 [tasks]
-calculate = jdos_from_transitions
+calculate = jdos
 
-[transitions]
-file = transitions.dat
-nk = 64
-volume_ang3 = 45
-spin_factor = 1
+[model]
+file = model.hdf5
+group = auto
 
 [sampling]
-photon_energy_ev = 0.2 4.2 0.1
-damping_ev = 0.1
+mesh = 12 12 12
+shift = 0 0 0
+photon_energy_ev = 0.1 6 0.01
+
+[response]
+fermi_ev = 0.0
+spin_factor = 1
+broadening_ev = 0.04
+validation = operators.json
+kbt_ev = 0.025
 
 [compute]
-backend = cpu
+backend = cuda
+workers = 1
 
 [output]
-file = jdos.csv
+directory = jdos_cuda

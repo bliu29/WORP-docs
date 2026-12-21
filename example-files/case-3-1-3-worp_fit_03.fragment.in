@@ -1,9 +1,17 @@
-[pipeline]
-stage = projected_bands
-data = worp_projected_model.hdf5
-fit = fit.in
-method = mlwf
+[tasks]
+calculate = bands projections
 
-[bands]
-mesh = 4 4 4
-outputs = energy orbital_weights
+[model]
+file = refit_soc.hdf5
+group = spinor/mlwf
+
+[sampling]
+mesh = 12 12 12
+shift = 0 0 0
+
+[compute]
+backend = cpu
+workers = 1
+
+[output]
+directory = bands_projections_cpu

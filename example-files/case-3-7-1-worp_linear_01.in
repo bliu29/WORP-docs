@@ -1,18 +1,24 @@
 [tasks]
-calculate = linear_from_model
+calculate = linear
 
 [model]
-file = gaas_soc.hdf5
-fermi_ev = 7.9366
-spin_factor = 1
+file = model.hdf5
+group = auto
 
 [sampling]
-mesh = 4 4 4
-photon_energy_ev = 1.0 3.0 0.5
-damping_ev = 0.1
+mesh = 12 12 12
+shift = 0 0 0
+photon_energy_ev = 0.1 6 0.01
+
+[response]
+fermi_ev = 0.0
+spin_factor = 1
+broadening_ev = 0.04
+validation = operators.json
 
 [compute]
 backend = cpu
+workers = 1
 
 [output]
-file = linear.csv
+directory = linear_cpu

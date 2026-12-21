@@ -1,20 +1,26 @@
-[compute]
-backend = cpu
+[tasks]
+calculate = shg
 
 [model]
-file = atom.h5
-fermi_ev = 0
-spin_factor = 1
+file = model.hdf5
+group = auto
 
 [sampling]
-mesh = 1 1 1
-mesh_shift = 0 0 0
-photon_energy_ev = 0 2.1 .1
-eta1_ev = .04
-eta2_ev = 0.08
+mesh = 12 12 12
+shift = 0 0 0
+photon_energy_ev = 0.1 6 0.01
+
+[response]
+fermi_ev = 0.0
+spin_factor = 1
+broadening_ev = 0.04
+validation = operators.json
+step = 0.0001
+kbt_ev = 0.025
+
+[compute]
+backend = cpu
+workers = 1
 
 [output]
-file = shg.csv
-
-[tasks]
-calculate = chi_from_model
+directory = shg_cpu

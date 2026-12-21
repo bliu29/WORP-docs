@@ -1,0 +1,10 @@
+[tasks]
+calculate = import_w90
+
+[wannier90]
+seed = ../w90/GaAs
+hamiltonian_only = false
+hermitize_position = false
+
+[output]
+file = imported.hdf5

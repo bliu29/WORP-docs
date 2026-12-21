@@ -1,19 +1,38 @@
 [tasks]
-calculate = fit_from_raw
+calculate = fit_vasp
+
+[vasp]
+directory = ../data/C_soc
+spin_mode = spinor
+mesh = auto
+band_range_1based = auto
+
+[geometry]
+kind = bulk
+
+[trials]
+orbitals = Ga:s,p; As:s,p
+zona = 1
+
+[wannier]
+method = sawf
+num_wann = auto
+subspace_iterations = 600
+localization_iterations = 800
+conv_tol = 1e-7
+
+[symmetry]
+time_reversal = true
+symprec = 1e-4
+block_gap = 0.001
+unitarity_tol = 0.005
+group_average = false
 
 [compute]
 backend = cpu
-workers = 4
-
-[raw]
-file = worp_raw_matrices.hdf5
-channel = none
-
-[wannier]
-method = pwf
-frozen_bands_1based = 1 8
-outer_bands_1based = 1 8
-subspace_iterations = 0
+workers = 1
+memory_gib = 8
 
 [output]
 file = model.hdf5
+audit = sawf.json

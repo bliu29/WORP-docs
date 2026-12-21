@@ -1,25 +1,11 @@
 [tasks]
-calculate = symmetrize_model
+calculate = align
 
 [model]
-file = afm.hdf5
+file = imported_soc.hdf5
 
-[structure]
-atoms_frac = Fe 0 0 0; Fe 0.5 0.5 0.5
-magnetic_moments = 0 0 2; 0 0 -2
-
-[symmetry]
-representation = orbitals
-projections = Fe:d
-spinor = true
-spin_order = interleaved
-time_reversal = true
-symprec = 1e-4
-max_pre_residual_ev = 0.5
-
-[compute]
-backend = cpu
+[wannier90]
+seed = ../w90/GaAs_soc
 
 [output]
-file = afm_sym.hdf5
-audit = afm_audit.json
+file = aligned.hdf5

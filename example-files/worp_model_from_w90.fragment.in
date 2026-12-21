@@ -1,6 +1,10 @@
-[model]
-source = wannier90
-tb = seedname_tb.dat
-position_convention = raw_write_tb
-ws_distance = true
-wsvec = seedname_wsvec.dat
+[tasks]
+calculate = import_w90
+
+[wannier90]
+seed = ../w90/GaAs_soc
+spn = auto
+hamiltonian_only = false
+
+[output]
+file = imported_soc.hdf5

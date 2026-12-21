@@ -1,18 +1,21 @@
 [tasks]
-calculate = symmetrize_model
+calculate = symmetrize
 
 [model]
-file = gaas_soc.hdf5
+file = model.hdf5
 
 [structure]
-atoms_frac = Ga 0.0 0.0 0.0; As 0.25 0.25 0.25
+poscar = ../data/C_soc/POSCAR
 
 [symmetry]
+representation = orbitals
+projections = Ga:s,p; As:s,p
 spinor = true
+spin_order = interleaved
 time_reversal = true
 symprec = 1e-4
-max_pre_residual_ev = 1.0
+max_pre_residual_ev = 0.5
 
 [output]
-file = gaas_sym.hdf5
-audit = gaas_audit.json
+file = averaged.hdf5
+audit = average.json

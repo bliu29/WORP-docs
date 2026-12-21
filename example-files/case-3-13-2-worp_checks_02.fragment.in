@@ -1,12 +1,16 @@
 [tasks]
-calculate = wavecar_eig
+calculate = check_bands
 
-[vasp]
-wavecar = WAVECAR
-xml = vasprun.xml
+[model]
+file = model.hdf5
+group = flat
 
-[compute]
-backend = cpu
+[reference]
+eigenval = ../reference/C_soc/EIGENVAL
+
+[validation]
+energy_window_ev = -2 2
+tolerance_ev = 0.003
 
 [output]
-file = wave.csv
+file = bands.json

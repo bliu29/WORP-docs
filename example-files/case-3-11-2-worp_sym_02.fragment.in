@@ -1,41 +1,27 @@
 [tasks]
-calculate = sawf_fit
+calculate = fit_w90
 
 [wannier90]
-seed = sample
-spin_mode = spinor
+seed = ../w90/GaAs_soc
 geometry = bulk
+spin_mode = spinor
 
-[bloch]
-source = bloch_hdf5
-file = bloch.hdf5
-
-[structure]
-win = sample.win
+[wannier]
+method = sawf
+num_wann = auto
+conv_tol = 1e-7
 
 [symmetry]
-projections = Ga:s; As:p
+projections = Ga:s,p; As:s,p
 spinor = true
 spin_order = interleaved
 time_reversal = true
-symprec = 1e-4
-block_gap = 0.001
-unitarity_tol = 0.005
-group_average = true
-max_pre_residual_ev = 0.5
+group_average = false
 
-[wannier]
-num_wann = 8
-optimizer = grassmann_cg
-subspace_iterations = 200
-localization_iterations = 200
-conv_tol = 1e-7
-
-[compute]
-backend = cpu
-workers = 2
+[bloch]
+source = bloch_hdf5
+file = ../w90/sewing.hdf5
 
 [output]
-file = model.hdf5
-checkpoint = fit_checkpoint.hdf5
-audit = audit.json
+file = refit_sawf.hdf5
+audit = refit_sawf.json

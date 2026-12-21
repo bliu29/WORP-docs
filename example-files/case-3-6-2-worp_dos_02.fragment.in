@@ -1,12 +1,22 @@
-[pipeline]
-stage = projected_dos
-data = worp_projected_model.hdf5
-fit = fit.in
-method = mlwf
+[tasks]
+calculate = analysis bands projections centers hopping dos pdos
+
+[model]
+file = model.hdf5
+group = auto
+
+[sampling]
+mesh = 12 12 12
+shift = 0 0 0
 
 [dos]
-mesh = 4 4 4
-energy_ev = -20 16 0.05
-sigma_ev = 0.13
-spin_factor = 1
+range_ev = -5 5
+count = 501
+width_ev = 0.05
+
+[compute]
 backend = cpu
+workers = 1
+
+[output]
+directory = bands_projections_centers_hopping_dos_pdos_cpu

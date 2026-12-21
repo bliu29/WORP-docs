@@ -1,7 +1,18 @@
-[pipeline]
-stage = import_wannier90
+[tasks]
+calculate = fit_w90
 
 [wannier90]
-seed = Si
-spin_mode = none
+seed = ../w90/GaAs_soc
 geometry = bulk
+spin_mode = spinor
+spn = auto
+
+[wannier]
+method = both
+num_wann = auto
+subspace_optimizer = auto
+subspace_iterations = 600
+localization_iterations = 800
+
+[output]
+file = refit_soc.hdf5

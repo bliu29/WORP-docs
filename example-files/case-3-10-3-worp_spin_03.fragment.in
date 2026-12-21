@@ -1,19 +1,17 @@
-[pipeline]
-stage = projected_spin
-data = worp_projected_model.hdf5
-fit = fit.in
-method = mlwf
+[tasks]
+calculate = projections
 
-[spin]
-seed = Pt
-degeneracy_ev = 1e-8
-outputs = spin_expectation orbital_spin
+[model]
+file = model.hdf5
+group = auto
 
 [sampling]
-mesh = 4 4 4
+mesh = 12 12 12
+shift = 0 0 0
 
 [compute]
 backend = cpu
+workers = 1
 
 [output]
-file = spin.csv
+directory = projection_review

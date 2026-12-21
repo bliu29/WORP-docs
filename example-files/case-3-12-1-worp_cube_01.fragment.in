@@ -1,12 +1,19 @@
-[pipeline]
-stage = projected_cube
-data = worp_projected_model.hdf5
-fit = fit.in
-method = mlwf
+[tasks]
+calculate = cube
+
+[model]
+file = model.hdf5
+group = flat
+
+[vasp]
+directory = ../data/C_soc
 
 [cube]
-save_directory = si.save
-points_per_cell = 20 20 20
-cells = 3 3 3
-orbital = 1
+orbital_1based = 1
 component = density
+spin = total
+grid_per_cell = 32 32 32
+memory_gib = 8
+
+[output]
+file = orbital1.cube

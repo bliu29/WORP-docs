@@ -1,12 +1,9 @@
-[pipeline]
-stage = cif_to_poscar
+[tasks]
+calculate = audit_w90
 
-[structure]
-cif = GaAs.cif
-species_order = Ga As
-
-[compute]
-backend = cpu
+[wannier90]
+win = ../w90/GaAs.win
+wout = ../w90/GaAs.wout
 
 [output]
-file = POSCAR
+file = w90_audit.json

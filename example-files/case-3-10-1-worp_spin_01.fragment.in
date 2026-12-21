@@ -1,23 +1,25 @@
-[pipeline]
-stage = orbital_photocurrent
+[tasks]
+calculate = orbital
 
 [model]
-file = gaas_sym.hdf5
-fermi_ev = 7.9366
-spin_factor = 1
-
-[orbital]
-groups = 0 1 2 3 4 5 6 7; 8 9 10 11 12 13 14 15
+file = model.hdf5
+group = flat
 
 [sampling]
-mesh = 4 4 4
-photon_energy_ev = 1.5 2.5 0.5
-broadening_ev = 0.08
-broadening_type = gaussian
+mesh = 12 12 12
+shift = 0 0 0
+photon_energy_ev = 0 6 0.01
+
+[response]
+fermi_ev = 0.0
+spin_factor = 1
+broadening_ev = 0.04
+validation = operators_orbital.json
+groups_1based = 1 2 3 4 5 6 7 8; 9 10 11 12 13 14 15 16
 
 [compute]
 backend = cpu
-workers = 2
+workers = 1
 
 [output]
-file = orb.csv
+directory = orbital_cpu

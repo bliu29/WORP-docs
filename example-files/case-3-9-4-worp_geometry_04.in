@@ -1,21 +1,23 @@
 [tasks]
-calculate = point
+calculate = shift_vector
 
 [model]
-source = wannier90
-spin_mode = nonmagnetic
-tb = two.dat
-ws_distance = true
-wsvec = ws.dat
-position_convention = standard_hermitian
-fermi_ev = 0
+file = model.hdf5
+group = auto
+
+[sampling]
+mesh = 12 12 12
+shift = 0 0 0
+
+[response]
+fermi_ev = 0.0
 spin_factor = 1
+broadening_ev = 0.04
+validation = operators.json
 
 [compute]
 backend = cpu
-
-[point]
-k_fractional = 0.2 0.1 0
+workers = 1
 
 [output]
-directory = point_out
+directory = shift_vector_cpu

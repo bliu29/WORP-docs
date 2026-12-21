@@ -1,26 +1,25 @@
-[pipeline]
-stage = shg_ssg_from_model
+[tasks]
+calculate = shg
 
 [model]
-file = gaas_soc.hdf5
-fermi_ev = 7.9366
-spin_factor = 1
+file = model.hdf5
+group = auto
 
 [sampling]
-mesh = 4 4 4
-mesh_shift = 0 0 0
-photon_energy_ev = 1.0 2.0 0.5
-broadening_ev = 0.075
-low_frequency_broadening_ev = 0.075
-broadening_type = lorentzian
-intermediate_regularization_ev = 0.04
-eta_correction = true
-degeneracy_threshold_ev = 1e-4
-temperature_k = 0.0
+mesh = 12 12 12
+shift = 0 0 0
+photon_energy_ev = 0.1 6 0.01
+
+[response]
+fermi_ev = 0.0
+spin_factor = 1
+broadening_ev = 0.04
+validation = operators.json
+step = 0.0001
 
 [compute]
 backend = cpu
 workers = 1
 
 [output]
-file = shg.csv
+directory = shg_cpu

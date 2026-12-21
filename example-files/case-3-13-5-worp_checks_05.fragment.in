@@ -1,11 +1,27 @@
-[pipeline]
-stage = projected_velocity
-data = worp_projected_model.hdf5
-fit = fit.in
-method = mlwf
+[tasks]
+calculate = sc
 
-[qe]
-save_directory = train/si.save
+[model]
+file = model.hdf5
+group = flat
 
-[bands]
-points = independent.dat
+[sampling]
+mesh = 12 12 12
+photon_energy_ev = 0 6 0.01
+
+[response]
+fermi_ev = 0.0
+spin_factor = 1
+broadening_ev = 0.04
+validation = operators.json
+
+[reference]
+file = ../reference/C_soc/sc_xyz.hdf5
+source = nlqg
+dataset = sc_A_per_V2
+component = 0 1 2
+atol = 1e-10
+rtol = 0.05
+
+[output]
+directory = tensor_sc

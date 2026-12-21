@@ -1,20 +1,24 @@
-[pipeline]
-stage = spin_photocurrent
+[tasks]
+calculate = spin
 
 [model]
 file = model.hdf5
-fermi_ev = 0.0
-spin_factor = 1
+group = flat
 
 [sampling]
-mesh = 4 4 4
-photon_energy_ev = 0.5 2.5 1.0
-broadening_ev = 0.1
-broadening_type = gaussian
+mesh = 12 12 12
+shift = 0 0 0
+photon_energy_ev = 0 6 0.01
+
+[response]
+fermi_ev = 0.0
+spin_factor = 1
+broadening_ev = 0.04
+validation = operators_spin.json
 
 [compute]
 backend = cpu
-workers = 2
+workers = 1
 
 [output]
-file = spin.csv
+directory = spin_cpu

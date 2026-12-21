@@ -1,27 +1,31 @@
-[pipeline]
-stage = prepare_vasp_paw
+[tasks]
+calculate = fit_vasp
 
 [vasp]
-directory = AA
-mesh = 9 9 1
-band_range_1based = 3 14
-ae_cut_factor = 8
+directory = ../data/A_scalar
+spin_mode = scalar
+mesh = auto
+band_range_1based = auto
 
 [geometry]
-kind = slab
-normal_axis = 2
+kind = bulk
 
 [trials]
-orbitals = *:px,py,pz,s
-width_a = .61
-support_a = .9959292143565783
-select_1based = 3 7 9 10 11 13 14 15
+orbitals = Ga:s,p; As:s,p
+zona = 1
+
+[wannier]
+method = mlwf
+num_wann = auto
+subspace_iterations = 600
+localization_iterations = 800
+subspace_optimizer = auto
+localization_solver = cg
 
 [compute]
 backend = cpu
 workers = 1
-memory_gib = 24
+memory_gib = 8
 
 [output]
-cache_directory = cache
-file = worp_raw_matrices.hdf5
+file = model.hdf5

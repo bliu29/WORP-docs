@@ -1,22 +1,22 @@
 [tasks]
-calculate = bands
+calculate = geometry
 
 [model]
-source = wannier90
-spin_mode = nonmagnetic
-tb = two.dat
-ws_distance = true
-wsvec = ws.dat
-position_convention = standard_hermitian
-fermi_ev = 0
+file = model.hdf5
+group = auto
+
+[sampling]
+points = path.dat
+
+[response]
+fermi_ev = 0.0
 spin_factor = 1
+broadening_ev = 0.04
+validation = operators.json
 
 [compute]
 backend = cpu
-
-[band_path]
-vertices = 0 0 0; 0.25 0 0; 0.5 0 0
-points_per_segment = 4
+workers = 1
 
 [output]
-directory = bands_out
+directory = geometry_cpu_path

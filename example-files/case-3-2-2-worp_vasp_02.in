@@ -1,26 +1,17 @@
-[model]
-source = vasp
-spin_mode = nonmagnetic
-
 [tasks]
-calculate = native_eig
+calculate = centers hopping
+
+[model]
+file = model.hdf5
+group = auto
+
+[sampling]
+mesh = 12 12 12
+shift = 0 0 0
 
 [compute]
 backend = cpu
-precision = float64
-
-[native]
-wavecar = WAVECAR
-vasprun = vasprun.xml
-waveder = WAVEDER
-poscar = POSCAR
-potcar = POTCAR
-outcar = OUTCAR
-hdf5 = eig.h5
-energy_tolerance_ev = 0.0001
-occupation_tolerance = 0.0001
-k_tolerance = 1e-6
-lattice_tolerance_a = 1e-5
+workers = 1
 
 [output]
-directory = eigen_check
+directory = hopping_review
