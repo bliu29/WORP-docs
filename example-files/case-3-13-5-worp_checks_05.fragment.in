@@ -1,27 +1,22 @@
-[tasks]
-calculate = sc
-
-[model]
-file = model.hdf5
-group = flat
-
-[sampling]
-mesh = 12 12 12
-photon_energy_ev = 0 6 0.01
-
-[response]
-fermi_ev = 0.0
-spin_factor = 1
-broadening_ev = 0.04
-validation = operators.json
-
-[reference]
-file = ../reference/C_soc/sc_xyz.hdf5
-source = nlqg
-dataset = sc_A_per_V2
-component = 0 1 2
-atol = 1e-10
-rtol = 0.05
-
-[output]
-directory = tensor_sc
+[tasks]  # 选择本次计算任务
+calculate = sc  # 位移电流
+[model]  # 选择输入模型和 HDF5 组
+file = model.hdf5  # 读取待处理的 Wannier 模型
+group = flat  # 读取根目录下的平铺模型
+[sampling]  # 设置 k 点与能量采样
+mesh = 12 12 12  # 三个方向的均匀 k 点数
+photon_energy_ev = 0 6 0.01  # 光子能量起点、终点和步长，单位 eV
+[response]  # 设置占据、展宽与验收条件
+fermi_ev = 0.0  # 费米能，单位 eV，须与模型共用零点
+spin_factor = 1  # 显式计入自旋时不再加倍
+broadening_ev = 0.04  # 光谱展宽，单位 eV
+validation = operators.json  # 重读本模型的算符验收报告
+[reference]  # 指定独立对照数据
+file = ../reference/C_soc/sc_xyz.hdf5  # 独立参考数据的 HDF5 文件
+source = nlqg  # 与文件的 source 属性一致
+dataset = sc_A_per_V2  # 选择位移电流张量，单位 A/V²
+component = 0 1 2  # 从 0 编号，取 xyz 分量
+atol = 1e-10  # 近零分量的绝对容差，单位 A/V²
+rtol = 0.05  # 允许 5% 的相对误差项
+[output]  # 指定输出位置
+directory = tensor_sc  # 将各任务组的 HDF5 写入此子目录

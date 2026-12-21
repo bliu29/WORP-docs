@@ -1,13 +1,10 @@
-[tasks]
-calculate = fit_raw
-
-[raw]
-file = ../raw/GaAs.hdf5
-channel = none
-
-[wannier]
-method = pwf
-num_wann = auto
-
-[output]
-file = raw_fit.hdf5
+[tasks]  # 选择本次计算任务
+calculate = fit_raw  # 从兼容 RAW 按通道拟合
+[raw]  # 选择原始矩阵和通道
+file = ../raw/GaAs.hdf5  # 读取原始投影和重叠矩阵
+channel = none  # 选择标量通道
+[wannier]  # 设置解缠和局域化
+method = pwf  # 保留投影规范
+num_wann = auto  # 由投影维数或 WIN 确定目标维数
+[output]  # 指定输出位置
+file = raw_fit.hdf5  # 保存输出模型

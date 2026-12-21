@@ -1,0 +1,20 @@
+[tasks]  # Choose tasks for this run
+calculate = orbital  # Orbital-resolved currents and conductivity
+[model]  # Select a model and HDF5 group
+file = model.hdf5  # Read the input Wannier model
+group = flat  # Read a flat model at the root
+[sampling]  # Set k points and energy sampling
+mesh = 12 12 12  # Uniform k-point counts along the three axes
+shift = 0 0 0  # Use an unshifted grid including Gamma
+photon_energy_ev = 0 6 0.01  # Photon start, stop and step in eV
+[response]  # Set occupations, width and validation
+fermi_ev = 0.0  # Fermi level in eV on the model energy scale
+spin_factor = 1  # Do not double explicitly resolved spins
+broadening_ev = 0.04  # Spectral broadening in eV
+validation = operators_orbital.json  # Replay this model's operator report
+groups_1based = 1 2 3 4 5 6 7 8; 9 10 11 12 13 14 15 16  # Partition all orbitals once, starting at 1
+[compute]  # Allocate computing resources
+backend = cpu  # Use the CPU
+workers = 1  # One worker, required for CUDA
+[output]  # Choose output paths
+directory = orbital_cpu  # Store each task family's HDF5 here

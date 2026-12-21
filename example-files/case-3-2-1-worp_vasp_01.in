@@ -1,31 +1,25 @@
-[tasks]
-calculate = fit_vasp
-
-[vasp]
-directory = ../data/A_scalar
-spin_mode = scalar
-mesh = auto
-band_range_1based = auto
-
-[geometry]
-kind = bulk
-
-[trials]
-orbitals = Ga:s,p; As:s,p
-zona = 1
-
-[wannier]
-method = mlwf
-num_wann = auto
-subspace_iterations = 600
-localization_iterations = 800
-subspace_optimizer = auto
-localization_solver = cg
-
-[compute]
-backend = cpu
-workers = 1
-memory_gib = 8
-
-[output]
-file = model.hdf5
+[tasks]  # 选择本次计算任务
+calculate = fit_vasp  # 用 WAVECAR 和 PAW 自主拟合
+[vasp]  # 指定 VASP 波函数与结构
+directory = ../data/A_scalar  # 读取同一次均匀网格计算的六个文件
+spin_mode = scalar  # 核对单通道标量波函数
+mesh = auto  # 从波函数识别完整 k 网格
+band_range_1based = auto  # 按输入保留可用能带
+[geometry]  # 定义周期性与薄层法向
+kind = bulk  # 采用三维周期性边界
+[trials]  # 选择初始投影轨道
+orbitals = Ga:s,p; As:s,p  # 为 Ga 和 As 各投影一个 s 和三个 p 轨道
+zona = 1  # 径向衰减系数，单位为逆玻尔半径
+[wannier]  # 设置解缠和局域化
+method = mlwf  # 最小化 Wannier 展宽
+num_wann = auto  # 由投影维数或 WIN 确定目标维数
+subspace_iterations = 600  # 解缠迭代次数上限
+localization_iterations = 800  # 局域化迭代次数上限
+subspace_optimizer = auto  # 自动选取解缠算法
+localization_solver = cg  # 用共轭梯度法最小化展宽
+[compute]  # 分配计算资源
+backend = cpu  # 在 CPU 上执行
+workers = 1  # 使用一个工作线程，CUDA 固定为 1
+memory_gib = 8  # 拟合内存预算，单位 GiB
+[output]  # 指定输出位置
+file = model.hdf5  # 保存输出模型

@@ -1,16 +1,12 @@
-[tasks]
-calculate = check_bands
-
-[model]
-file = model.hdf5
-group = flat
-
-[reference]
-eigenval = ../reference/C_soc/EIGENVAL
-
-[validation]
-energy_window_ev = -2 2
-tolerance_ev = 0.003
-
-[output]
-file = bands.json
+[tasks]  # 选择本次计算任务
+calculate = check_bands  # 比较模型或 W90 父本征值与 VASP EIGENVAL
+[model]  # 选择输入模型和 HDF5 组
+file = model.hdf5  # 读取待处理的 Wannier 模型
+group = flat  # 读取根目录下的平铺模型
+[reference]  # 指定独立对照数据
+eigenval = ../reference/C_soc/EIGENVAL  # 读取留出的独立 VASP 能级
+[validation]  # 设置比较范围和容差
+energy_window_ev = -2 2  # 核对该能窗内的态数和能级，单位 eV
+tolerance_ev = 0.003  # 逐点最大能带误差不超过 3 meV
+[output]  # 指定输出位置
+file = bands.json  # 写入验收或审计报告

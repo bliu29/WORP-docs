@@ -1,0 +1,22 @@
+[tasks]  # Choose tasks for this run
+calculate = sc  # Shift current
+[model]  # Select a model and HDF5 group
+file = model.hdf5  # Read the input Wannier model
+group = flat  # Read a flat model at the root
+[sampling]  # Set k points and energy sampling
+mesh = 12 12 12  # Uniform k-point counts along the three axes
+photon_energy_ev = 0 6 0.01  # Photon start, stop and step in eV
+[response]  # Set occupations, width and validation
+fermi_ev = 0.0  # Fermi level in eV on the model energy scale
+spin_factor = 1  # Do not double explicitly resolved spins
+broadening_ev = 0.04  # Spectral broadening in eV
+validation = operators.json  # Replay this model's operator report
+[reference]  # Supply independent reference data
+file = ../reference/C_soc/sc_xyz.hdf5  # HDF5 file with independent data
+source = nlqg  # Match the file source attribute
+dataset = sc_A_per_V2  # Select the shift tensor in A/V²
+component = 0 1 2  # Select xyz using zero-based indices
+atol = 1e-10  # Absolute floor in A/V² near zero
+rtol = 0.05  # Allow a 5% relative term
+[output]  # Choose output paths
+directory = tensor_sc  # Store each task family's HDF5 here

@@ -1,21 +1,17 @@
-[tasks]
-calculate = symmetrize
-
-[model]
-file = model.hdf5
-
-[structure]
-poscar = ../data/C_soc/POSCAR
-
-[symmetry]
-representation = orbitals
-projections = Ga:s,p; As:s,p
-spinor = true
-spin_order = interleaved
-time_reversal = true
-symprec = 1e-4
-max_pre_residual_ev = 0.5
-
-[output]
-file = averaged.hdf5
-audit = average.json
+[tasks]  # 选择本次计算任务
+calculate = symmetrize  # 平铺模型拟合后做空间群平均和审计
+[model]  # 选择输入模型和 HDF5 组
+file = model.hdf5  # 读取待处理的 Wannier 模型
+[structure]  # 提供对称操作所需的原子坐标
+poscar = ../data/C_soc/POSCAR  # 读取原子位置和晶格
+[symmetry]  # 指定模型的对称约束
+representation = orbitals  # 按轨道构造群表示
+projections = Ga:s,p; As:s,p  # 按基底顺序列出原子轨道
+spinor = true  # 使用双分量自旋子表示
+spin_order = interleaved  # 每个轨道的两个自旋分量相邻
+time_reversal = true  # 允许反幺正操作，须与磁序相容
+symprec = 1e-4  # 判定结构等价的容差
+max_pre_residual_ev = 0.5  # 群平均前协变残差上限，单位 eV
+[output]  # 指定输出位置
+file = averaged.hdf5  # 保存输出模型
+audit = average.json  # 保存对称性审计记录

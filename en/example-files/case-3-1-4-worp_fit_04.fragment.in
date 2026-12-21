@@ -1,0 +1,31 @@
+[tasks]  # Choose tasks for this run
+calculate = fit_vasp  # Fit from VASP wavefunctions
+[vasp]  # Locate VASP wavefunctions and structure
+directory = ../data/C_soc  # Read six files from one uniform-mesh run
+spin_mode = spinor  # Require two-component spinors
+mesh = auto  # Infer the complete input k mesh
+band_range_1based = auto  # Use the available input band range
+[geometry]  # Set periodicity and slab normal
+kind = bulk  # Use three periodic directions
+[trials]  # Choose trial orbitals
+orbitals = Ga:s,p; As:s,p  # Project s and three p orbitals per Ga and As
+zona = 1  # Radial decay in inverse bohr
+[wannier]  # Set disentanglement and localization
+method = sawf  # Constrain the subspace and gauge by symmetry
+num_wann = auto  # Infer dimension from projections or WIN
+subspace_iterations = 600  # Maximum disentanglement steps
+localization_iterations = 800  # Maximum localization steps
+conv_tol = 1e-7  # Convergence tolerance for SAWF
+[symmetry]  # Specify symmetry constraints
+time_reversal = true  # Include antiunitary operations if physical
+symprec = 1e-4  # Tolerance for matching atomic sites
+block_gap = 0.001  # Near-degenerate block threshold in eV
+unitarity_tol = 0.005  # Maximum sewing unitarity error
+group_average = false  # Keep fit constraints, skip post-fit averaging
+[compute]  # Allocate computing resources
+backend = cpu  # Use the CPU
+workers = 1  # One worker, required for CUDA
+memory_gib = 8  # Fit memory budget in GiB
+[output]  # Choose output paths
+file = model.hdf5  # Save the output model
+audit = sawf.json  # Write the symmetry audit

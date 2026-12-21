@@ -1,9 +1,7 @@
-[tasks]
-calculate = audit_w90
-
-[wannier90]
-win = ../w90/GaAs.win
-wout = ../w90/GaAs.wout
-
-[output]
-file = w90_audit.json
+[tasks]  # 选择本次计算任务
+calculate = audit_w90  # 审查 WIN、WOUT 和可选的 EIGENVAL 数据
+[wannier90]  # 指定同源 Wannier90 文件
+win = ../w90/GaAs.win  # 读取父计算的能窗和网格
+wout = ../w90/GaAs.wout  # 检查父计算的收敛记录
+[output]  # 指定输出位置
+file = w90_audit.json  # 写入验收或审计报告

@@ -1,0 +1,8 @@
+[tasks]  # Choose tasks for this run
+calculate = import_w90  # Read a fitted W90 model
+[wannier90]  # Locate matching Wannier90 files
+seed = ../w90/GaAs_soc  # Shared file prefix without an extension
+spn = auto  # Look for spin matrices at the same prefix
+hamiltonian_only = false  # Include available position operators
+[output]  # Choose output paths
+file = imported_soc.hdf5  # Save the output model

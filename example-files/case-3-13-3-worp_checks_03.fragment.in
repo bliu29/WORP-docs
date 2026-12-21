@@ -1,23 +1,18 @@
-[tasks]
-calculate = check_model
-
-[model]
-file = model.hdf5
-group = flat
-
-[reference]
-file = ../reference/C_soc/operators.hdf5
-source = independent
-band_check = bands.json
-
-[validation]
-energy_ev = 0.003
-velocity_m_s = 1000
-dipole_a = 0.01
-degeneracy_ev = 1e-7
-
-tail_distance_a = 10
-max_tail_fraction = 0.05
-
-[output]
-file = operators.json
+[tasks]  # 选择本次计算任务
+calculate = check_model  # 比较独立算符和能量
+[model]  # 选择输入模型和 HDF5 组
+file = model.hdf5  # 读取待处理的 Wannier 模型
+group = flat  # 读取根目录下的平铺模型
+[reference]  # 指定独立对照数据
+file = ../reference/C_soc/operators.hdf5  # 独立参考数据的 HDF5 文件
+source = independent  # 与文件的 source 属性一致
+band_check = bands.json  # 引用同一模型的离网格检查报告
+[validation]  # 设置比较范围和容差
+energy_ev = 0.003  # 能级绝对误差上限，单位 eV
+velocity_m_s = 1000  # 速度误差上限，单位 m/s
+dipole_a = 0.01  # 带间位置矩阵误差上限，单位 Å
+degeneracy_ev = 1e-7  # 划分近简并子空间的阈值，单位 eV
+tail_distance_a = 10  # 按 Wannier 中心距离划分远邻，单位 Å
+max_tail_fraction = 0.05  # 限制远邻跃迁模平方占比
+[output]  # 指定输出位置
+file = operators.json  # 写入验收或审计报告

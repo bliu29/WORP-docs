@@ -1,0 +1,22 @@
+[tasks]  # Choose tasks for this run
+calculate = fit_w90  # Refit from W90 matrices
+[wannier90]  # Locate matching Wannier90 files
+seed = ../w90/GaAs_soc  # Shared file prefix without an extension
+geometry = bulk  # Use a bulk model
+spin_mode = spinor  # Require two-component spinors
+[wannier]  # Set disentanglement and localization
+method = sawf  # Constrain the subspace and gauge by symmetry
+num_wann = auto  # Infer dimension from projections or WIN
+conv_tol = 1e-7  # Convergence tolerance for SAWF
+[symmetry]  # Specify symmetry constraints
+projections = Ga:s,p; As:s,p  # List orbitals in basis order
+spinor = true  # Use a two-component spin representation
+spin_order = interleaved  # Pair spin components within each orbital
+time_reversal = true  # Include antiunitary operations if physical
+group_average = false  # Keep fit constraints, skip post-fit averaging
+[bloch]  # Supply Bloch sewing matrices
+source = bloch_hdf5  # Load sewing data from HDF5
+file = ../w90/sewing.hdf5  # Read matching kpts, B_g and kmap
+[output]  # Choose output paths
+file = refit_sawf.hdf5  # Save the output model
+audit = refit_sawf.json  # Write the symmetry audit

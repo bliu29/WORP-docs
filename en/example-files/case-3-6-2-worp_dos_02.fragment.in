@@ -1,0 +1,17 @@
+[tasks]  # Choose tasks for this run
+calculate = analysis bands projections centers hopping dos pdos  # Run the listed tasks on one model and grid
+[model]  # Select a model and HDF5 group
+file = model.hdf5  # Read the input Wannier model
+group = auto  # Infer the group only if unambiguous
+[sampling]  # Set k points and energy sampling
+mesh = 12 12 12  # Uniform k-point counts along the three axes
+shift = 0 0 0  # Use an unshifted grid including Gamma
+[dos]  # Set the DOS grid and width
+range_ev = -5 5  # DOS energy bounds in eV
+count = 501  # Grid size including both endpoints
+width_ev = 0.05  # Gaussian standard deviation in eV
+[compute]  # Allocate computing resources
+backend = cpu  # Use the CPU
+workers = 1  # One worker, required for CUDA
+[output]  # Choose output paths
+directory = bands_projections_centers_hopping_dos_pdos_cpu  # Store each task family's HDF5 here

@@ -1,23 +1,18 @@
-[tasks]
-calculate = metric
-
-[model]
-file = model.hdf5
-group = auto
-
-[sampling]
-mesh = 12 12 12
-shift = 0 0 0
-
-[response]
-fermi_ev = 0.0
-spin_factor = 1
-broadening_ev = 0.04
-validation = operators.json
-
-[compute]
-backend = cpu
-workers = 1
-
-[output]
-directory = metric_cpu
+[tasks]  # 选择本次计算任务
+calculate = metric  # 占据态量子度规
+[model]  # 选择输入模型和 HDF5 组
+file = model.hdf5  # 读取待处理的 Wannier 模型
+group = auto  # 仅在模型组唯一时自动选择
+[sampling]  # 设置 k 点与能量采样
+mesh = 12 12 12  # 三个方向的均匀 k 点数
+shift = 0 0 0  # 不平移网格，包含 Γ 点
+[response]  # 设置占据、展宽与验收条件
+fermi_ev = 0.0  # 费米能，单位 eV，须与模型共用零点
+spin_factor = 1  # 显式计入自旋时不再加倍
+broadening_ev = 0.04  # 光谱展宽，单位 eV
+validation = operators.json  # 重读本模型的算符验收报告
+[compute]  # 分配计算资源
+backend = cpu  # 在 CPU 上执行
+workers = 1  # 使用一个工作线程，CUDA 固定为 1
+[output]  # 指定输出位置
+directory = metric_cpu  # 将各任务组的 HDF5 写入此子目录

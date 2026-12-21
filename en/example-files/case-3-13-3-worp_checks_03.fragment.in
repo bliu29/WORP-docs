@@ -1,0 +1,18 @@
+[tasks]  # Choose tasks for this run
+calculate = check_model  # Validate energies and operators
+[model]  # Select a model and HDF5 group
+file = model.hdf5  # Read the input Wannier model
+group = flat  # Read a flat model at the root
+[reference]  # Supply independent reference data
+file = ../reference/C_soc/operators.hdf5  # HDF5 file with independent data
+source = independent  # Match the file source attribute
+band_check = bands.json  # Link the matching off-grid report
+[validation]  # Set comparison windows and tolerances
+energy_ev = 0.003  # Maximum absolute energy error in eV
+velocity_m_s = 1000  # Velocity tolerance in m/s
+dipole_a = 0.01  # Interband position tolerance in angstroms
+degeneracy_ev = 1e-7  # Degenerate subspace threshold in eV
+tail_distance_a = 10  # Hopping tail cutoff in angstroms
+max_tail_fraction = 0.05  # Bound the squared hopping tail fraction
+[output]  # Choose output paths
+file = operators.json  # Write the validation or audit report

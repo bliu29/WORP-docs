@@ -1,0 +1,15 @@
+[tasks]  # Choose tasks for this run
+calculate = cube  # Reconstruct a VASP orbital
+[model]  # Select a model and HDF5 group
+file = model.hdf5  # Read the input Wannier model
+group = flat  # Read a flat model at the root
+[vasp]  # Locate VASP wavefunctions and structure
+directory = ../data/C_soc  # Read six files from one uniform-mesh run
+[cube]  # Select an orbital and real-space grid
+orbital_1based = 1  # Reconstruct the first Wannier orbital
+component = density  # Write real-space probability density
+spin = total  # Sum density over both spin components
+grid_per_cell = 32 32 32  # Grid points per cell along each axis
+memory_gib = 8  # Reconstruction memory budget in GiB
+[output]  # Choose output paths
+file = orbital1.cube  # Write the real-space orbital
