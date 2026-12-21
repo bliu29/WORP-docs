@@ -1,8 +1,10 @@
-[tasks]  # Choose tasks for this run
-calculate = import_w90  # Read a fitted W90 model
-[wannier90]  # Locate matching Wannier90 files
-seed = ../w90/GaAs  # Shared file prefix without an extension
-hamiltonian_only = false  # Include available position operators
-hermitize_position = false  # Check the original position matrices
-[output]  # Choose output paths
-file = imported.hdf5  # Save the output model
+[tasks]                       # Choose tasks for this run
+calculate = import_w90        # Read a fitted W90 model
+
+[wannier90]                   # Locate matching Wannier90 files
+seed = ../w90/seed            # Shared file prefix without an extension
+hamiltonian_only = false      # Include available position operators
+hermitize_position = false    # Check the original position matrices
+
+[output]                      # Choose output paths
+file = imported.hdf5          # Save the output model

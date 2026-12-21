@@ -1,0 +1,9 @@
+[tasks]                  # 选择本次计算任务
+calculate = export_hr    # 导出预加权哈密顿量及最小 WIN
+
+[model]                  # 选择输入模型和 HDF5 组
+file = model.hdf5        # 读取待处理的 Wannier 模型
+group = spinor/mlwf      # 选择指定通道和拟合方法
+
+[output]                 # 指定输出位置
+seed = wannier_model     # 生成同前缀的 HR 和 WIN

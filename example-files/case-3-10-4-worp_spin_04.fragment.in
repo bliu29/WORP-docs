@@ -1,17 +1,21 @@
-[tasks]  # 选择本次计算任务
-calculate = check_model  # 比较独立算符和能量
-[model]  # 选择输入模型和 HDF5 组
-file = model.hdf5  # 读取待处理的 Wannier 模型
-group = flat  # 读取根目录下的平铺模型
-[reference]  # 指定独立对照数据
-file = ../reference/C_soc/operators.hdf5  # 独立参考数据的 HDF5 文件
-source = independent  # 与文件的 source 属性一致
-band_check = bands.json  # 引用同一模型的离网格检查报告
-[validation]  # 设置比较范围和容差
-energy_ev = 0.003  # 能级绝对误差上限，单位 eV
-velocity_m_s = 1000  # 速度误差上限，单位 m/s
-dipole_a = 0.01  # 带间位置矩阵误差上限，单位 Å
-degeneracy_ev = 1e-7  # 划分近简并子空间的阈值，单位 eV
-spin = 0.01  # Pauli 自旋期望值的绝对容差
-[output]  # 指定输出位置
-file = operators_spin.json  # 写入验收或审计报告
+[tasks]                                      # 选择本次计算任务
+calculate = check_model                      # 比较独立算符和能量
+
+[model]                                      # 选择输入模型和 HDF5 组
+file = model.hdf5                            # 读取待处理的 Wannier 模型
+group = flat                                 # 读取根目录下的平铺模型
+
+[reference]                                  # 指定独立对照数据
+file = ../reference/spinor/operators.hdf5    # 独立参考数据的 HDF5 文件
+source = independent                         # 与文件的 source 属性一致
+band_check = bands.json                      # 引用同一模型的离网格检查报告
+
+[validation]                                 # 设置比较范围和容差
+energy_ev = 0.003                            # 能级绝对误差上限，单位 eV
+velocity_m_s = 1000                          # 速度误差上限，单位 m/s
+dipole_a = 0.01                              # 带间位置矩阵误差上限，单位 Å
+degeneracy_ev = 1e-7                         # 划分近简并子空间的阈值，单位 eV
+spin = 0.01                                  # Pauli 自旋期望值的绝对容差
+
+[output]                                     # 指定输出位置
+file = operators_spin.json                   # 写入验收或审计报告

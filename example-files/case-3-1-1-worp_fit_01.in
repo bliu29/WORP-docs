@@ -1,15 +1,18 @@
-[tasks]  # 选择本次计算任务
-calculate = fit_w90  # 读取 WIN、AMN、MMN、EIG
-[wannier90]  # 指定同源 Wannier90 文件
-seed = ../w90/GaAs_soc  # 同源文件前缀，不含扩展名
-geometry = bulk  # 使用三维周期模型
-spin_mode = spinor  # 核对双分量自旋子波函数
-spn = auto  # 从同源前缀查找自旋矩阵
-[wannier]  # 设置解缠和局域化
-method = both  # 分别保留 PWF 和 MLWF 两组
-num_wann = auto  # 由投影维数或 WIN 确定目标维数
-subspace_optimizer = auto  # 自动选取解缠算法
-subspace_iterations = 600  # 解缠迭代次数上限
-localization_iterations = 800  # 局域化迭代次数上限
-[output]  # 指定输出位置
-file = refit_soc.hdf5  # 保存输出模型
+[tasks]                          # 选择本次计算任务
+calculate = fit_w90              # 读取 WIN、AMN、MMN、EIG
+
+[wannier90]                      # 指定同源 Wannier90 文件
+seed = ../w90/seed_spinor        # 同源文件前缀，不含扩展名
+geometry = bulk                  # 使用三维周期模型
+spin_mode = spinor               # 核对双分量自旋子波函数
+spn = auto                       # 从同源前缀查找自旋矩阵
+
+[wannier]                        # 设置解缠和局域化
+method = both                    # 分别保留 PWF 和 MLWF 两组
+num_wann = auto                  # 由投影维数或 WIN 确定目标维数
+subspace_optimizer = auto        # 自动选取解缠算法
+subspace_iterations = 600        # 解缠迭代次数上限
+localization_iterations = 800    # 局域化迭代次数上限
+
+[output]                         # 指定输出位置
+file = refit_soc.hdf5            # 保存输出模型

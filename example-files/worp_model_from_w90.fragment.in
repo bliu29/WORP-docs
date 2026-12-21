@@ -1,8 +1,10 @@
-[tasks]  # 选择本次计算任务
-calculate = import_w90  # 直接导入已有模型。需要 WIN、HR
-[wannier90]  # 指定同源 Wannier90 文件
-seed = ../w90/GaAs_soc  # 同源文件前缀，不含扩展名
-spn = auto  # 从同源前缀查找自旋矩阵
-hamiltonian_only = false  # 同时读取可用的位置算符
-[output]  # 指定输出位置
-file = imported_soc.hdf5  # 保存输出模型
+[tasks]                      # 选择本次计算任务
+calculate = import_w90       # 直接导入已有模型。需要 WIN、HR
+
+[wannier90]                  # 指定同源 Wannier90 文件
+seed = ../w90/seed_spinor    # 同源文件前缀，不含扩展名
+spn = auto                   # 从同源前缀查找自旋矩阵
+hamiltonian_only = false     # 同时读取可用的位置算符
+
+[output]                     # 指定输出位置
+file = imported_soc.hdf5     # 保存输出模型

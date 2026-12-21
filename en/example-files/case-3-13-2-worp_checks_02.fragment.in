@@ -1,12 +1,16 @@
-[tasks]  # Choose tasks for this run
-calculate = check_bands  # Check model or parent energies
-[model]  # Select a model and HDF5 group
-file = model.hdf5  # Read the input Wannier model
-group = flat  # Read a flat model at the root
-[reference]  # Supply independent reference data
-eigenval = ../reference/C_soc/EIGENVAL  # Read held-out VASP energies
-[validation]  # Set comparison windows and tolerances
-energy_window_ev = -2 2  # Compare counts and levels in this eV window
-tolerance_ev = 0.003  # Limit the maximum band error to 3 meV
-[output]  # Choose output paths
-file = bands.json  # Write the validation or audit report
+[tasks]                                    # Choose tasks for this run
+calculate = check_bands                    # Check model or parent energies
+
+[model]                                    # Select a model and HDF5 group
+file = model.hdf5                          # Read the input Wannier model
+group = flat                               # Read a flat model at the root
+
+[reference]                                # Supply independent reference data
+eigenval = ../reference/spinor/EIGENVAL    # Read held-out VASP energies
+
+[validation]                               # Set comparison windows and tolerances
+energy_window_ev = -2 2                    # Compare counts and levels in this eV window
+tolerance_ev = 0.003                       # Limit the maximum band error to 3 meV
+
+[output]                                   # Choose output paths
+file = bands.json                          # Write the validation or audit report

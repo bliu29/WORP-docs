@@ -1,0 +1,9 @@
+[tasks]                # 选择本次计算任务
+calculate = export     # 从分组模型导出一组完整的平铺模型
+
+[model]                # 选择输入模型和 HDF5 组
+file = model.hdf5      # 读取待处理的 Wannier 模型
+group = spinor/mlwf    # 选择指定通道和拟合方法
+
+[output]               # 指定输出位置
+file = flat.hdf5       # 保存输出模型

@@ -1,15 +1,19 @@
-[tasks]  # 选择本次计算任务
-calculate = cube  # 从同源 VASP 波函数和拟合规范重建一个轨道
-[model]  # 选择输入模型和 HDF5 组
-file = model.hdf5  # 读取待处理的 Wannier 模型
-group = flat  # 读取根目录下的平铺模型
-[vasp]  # 指定 VASP 波函数与结构
-directory = ../data/C_soc  # 读取同一次均匀网格计算的六个文件
-[cube]  # 选择轨道和实空间采样
-orbital_1based = 1  # 重建第一个 Wannier 轨道
-component = density  # 输出实空间概率密度
-spin = total  # 密度对两个自旋分量求和
-grid_per_cell = 32 32 32  # 每个原胞沿三轴的采样点数
-memory_gib = 8  # 重建内存预算，单位 GiB
-[output]  # 指定输出位置
-file = orbital1.cube  # 保存实空间轨道
+[tasks]                       # 选择本次计算任务
+calculate = cube              # 从同源 VASP 波函数和拟合规范重建一个轨道
+
+[model]                       # 选择输入模型和 HDF5 组
+file = model.hdf5             # 读取待处理的 Wannier 模型
+group = flat                  # 读取根目录下的平铺模型
+
+[vasp]                        # 指定 VASP 波函数与结构
+directory = ../data/spinor    # 读取同一次均匀网格计算的六个文件
+
+[cube]                        # 选择轨道和实空间采样
+orbital_1based = 1            # 重建第一个 Wannier 轨道
+component = density           # 输出实空间概率密度
+spin = total                  # 密度对两个自旋分量求和
+grid_per_cell = 32 32 32      # 每个原胞沿三轴的采样点数
+memory_gib = 8                # 重建内存预算，单位 GiB
+
+[output]                      # 指定输出位置
+file = orbital1.cube          # 保存实空间轨道

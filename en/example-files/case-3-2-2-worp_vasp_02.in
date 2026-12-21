@@ -1,13 +1,17 @@
-[tasks]  # Choose tasks for this run
-calculate = centers hopping  # Wannier centers + Hopping shells and orbital pairs
-[model]  # Select a model and HDF5 group
-file = model.hdf5  # Read the input Wannier model
-group = auto  # Infer the group only if unambiguous
-[sampling]  # Set k points and energy sampling
-mesh = 12 12 12  # Uniform k-point counts along the three axes
-shift = 0 0 0  # Use an unshifted grid including Gamma
-[compute]  # Allocate computing resources
-backend = cpu  # Use the CPU
-workers = 1  # One worker, required for CUDA
-[output]  # Choose output paths
-directory = hopping_review  # Store each task family's HDF5 here
+[tasks]                        # Choose tasks for this run
+calculate = centers hopping    # Wannier centers + Hopping shells and orbital pairs
+
+[model]                        # Select a model and HDF5 group
+file = model.hdf5              # Read the input Wannier model
+group = auto                   # Infer the group only if unambiguous
+
+[sampling]                     # Set k points and energy sampling
+mesh = 12 12 12                # Uniform k-point counts along the three axes
+shift = 0 0 0                  # Use an unshifted grid including Gamma
+
+[compute]                      # Allocate computing resources
+backend = cpu                  # Use the CPU
+workers = 1                    # One worker, required for CUDA
+
+[output]                       # Choose output paths
+directory = hopping_review     # Store each task family's HDF5 here

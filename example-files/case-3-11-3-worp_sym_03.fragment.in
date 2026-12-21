@@ -1,8 +1,11 @@
-[tasks]  # 选择本次计算任务
-calculate = align  # 用同源 CHK 等文件将已导入的自旋模型对齐投影基底
-[model]  # 选择输入模型和 HDF5 组
-file = imported_soc.hdf5  # 读取待处理的 Wannier 模型
-[wannier90]  # 指定同源 Wannier90 文件
-seed = ../w90/GaAs_soc  # 同源文件前缀，不含扩展名
-[output]  # 指定输出位置
-file = aligned.hdf5  # 保存输出模型
+[tasks]                      # 选择本次计算任务
+calculate = align            # 用同源 CHK 等文件将已导入的自旋模型对齐投影基底
+
+[model]                      # 选择输入模型和 HDF5 组
+file = imported_soc.hdf5     # 读取待处理的 Wannier 模型
+
+[wannier90]                  # 指定同源 Wannier90 文件
+seed = ../w90/seed_spinor    # 同源文件前缀，不含扩展名
+
+[output]                     # 指定输出位置
+file = aligned.hdf5          # 保存输出模型

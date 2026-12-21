@@ -1,19 +1,24 @@
-[tasks]  # Choose tasks for this run
-calculate = linear  # Complex optical conductivity and dielectric function
-[model]  # Select a model and HDF5 group
-file = model.hdf5  # Read the input Wannier model
-group = auto  # Infer the group only if unambiguous
-[sampling]  # Set k points and energy sampling
-mesh = 12 12 12  # Uniform k-point counts along the three axes
-shift = 0 0 0  # Use an unshifted grid including Gamma
-photon_energy_ev = 0.1 6 0.01  # Photon start, stop and step in eV
-[response]  # Set occupations, width and validation
-fermi_ev = 0.0  # Fermi level in eV on the model energy scale
-spin_factor = 1  # Do not double explicitly resolved spins
-broadening_ev = 0.04  # Spectral broadening in eV
-validation = operators.json  # Replay this model's operator report
-[compute]  # Allocate computing resources
-backend = cpu  # Use the CPU
-workers = 1  # One worker, required for CUDA
-[output]  # Choose output paths
-directory = linear_cpu  # Store each task family's HDF5 here
+[tasks]                          # Choose tasks for this run
+calculate = linear               # Complex optical conductivity and dielectric function
+
+[model]                          # Select a model and HDF5 group
+file = model.hdf5                # Read the input Wannier model
+group = auto                     # Infer the group only if unambiguous
+
+[sampling]                       # Set k points and energy sampling
+mesh = 12 12 12                  # Uniform k-point counts along the three axes
+shift = 0 0 0                    # Use an unshifted grid including Gamma
+photon_energy_ev = 0.1 6 0.01    # Photon start, stop and step in eV
+
+[response]                       # Set occupations, width and validation
+fermi_ev = 0.0                   # Fermi level in eV on the model energy scale
+spin_factor = 1                  # Do not double explicitly resolved spins
+broadening_ev = 0.04             # Spectral broadening in eV
+validation = operators.json      # Replay this model's operator report
+
+[compute]                        # Allocate computing resources
+backend = cpu                    # Use the CPU
+workers = 1                      # One worker, required for CUDA
+
+[output]                         # Choose output paths
+directory = linear_cpu           # Store each task family's HDF5 here

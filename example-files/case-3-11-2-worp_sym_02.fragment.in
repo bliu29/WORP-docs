@@ -1,22 +1,27 @@
-[tasks]  # 选择本次计算任务
-calculate = fit_w90  # 读取 WIN、AMN、MMN、EIG
-[wannier90]  # 指定同源 Wannier90 文件
-seed = ../w90/GaAs_soc  # 同源文件前缀，不含扩展名
-geometry = bulk  # 使用三维周期模型
-spin_mode = spinor  # 核对双分量自旋子波函数
-[wannier]  # 设置解缠和局域化
-method = sawf  # 在解缠和局域化时施加对称约束
-num_wann = auto  # 由投影维数或 WIN 确定目标维数
-conv_tol = 1e-7  # SAWF 迭代收敛阈值
-[symmetry]  # 指定模型的对称约束
-projections = Ga:s,p; As:s,p  # 按基底顺序列出原子轨道
-spinor = true  # 使用双分量自旋子表示
-spin_order = interleaved  # 每个轨道的两个自旋分量相邻
-time_reversal = true  # 允许反幺正操作，须与磁序相容
-group_average = false  # 保留拟合约束，跳过拟合后群平均
-[bloch]  # 指定对称操作的缝合矩阵
-source = bloch_hdf5  # 从 HDF5 读取缝合数据
-file = ../w90/sewing.hdf5  # 读入同序 kpts、B_g 和 kmap
-[output]  # 指定输出位置
-file = refit_sawf.hdf5  # 保存输出模型
-audit = refit_sawf.json  # 保存对称性审计记录
+[tasks]                       # 选择本次计算任务
+calculate = fit_w90           # 读取 WIN、AMN、MMN、EIG
+
+[wannier90]                   # 指定同源 Wannier90 文件
+seed = ../w90/seed_spinor     # 同源文件前缀，不含扩展名
+geometry = bulk               # 使用三维周期模型
+spin_mode = spinor            # 核对双分量自旋子波函数
+
+[wannier]                     # 设置解缠和局域化
+method = sawf                 # 在解缠和局域化时施加对称约束
+num_wann = auto               # 由投影维数或 WIN 确定目标维数
+conv_tol = 1e-7               # SAWF 迭代收敛阈值
+
+[symmetry]                    # 指定模型的对称约束
+projections = A:s,p; B:s,p    # 替换 A、B，按基底顺序列出壳层
+spinor = true                 # 使用双分量自旋子表示
+spin_order = interleaved      # 每个轨道的两个自旋分量相邻
+time_reversal = true          # 允许反幺正操作，须与磁序相容
+group_average = false         # 保留拟合约束，跳过拟合后群平均
+
+[bloch]                       # 指定对称操作的缝合矩阵
+source = bloch_hdf5           # 从 HDF5 读取缝合数据
+file = ../w90/sewing.hdf5     # 读入同序 kpts、B_g 和 kmap
+
+[output]                      # 指定输出位置
+file = refit_sawf.hdf5        # 保存输出模型
+audit = refit_sawf.json       # 保存对称性审计记录

@@ -1,17 +1,21 @@
-[tasks]  # Choose tasks for this run
-calculate = symmetrize  # Symmetrize a flat model
-[model]  # Select a model and HDF5 group
-file = model.hdf5  # Read the input Wannier model
-[structure]  # Give atomic sites for symmetry operations
-poscar = ../data/C_soc/POSCAR  # Read lattice and sites
-[symmetry]  # Specify symmetry constraints
-representation = orbitals  # Construct the orbital representation
-projections = Ga:s,p; As:s,p  # List orbitals in basis order
-spinor = true  # Use a two-component spin representation
-spin_order = interleaved  # Pair spin components within each orbital
-time_reversal = true  # Include antiunitary operations if physical
-symprec = 1e-4  # Tolerance for matching atomic sites
-max_pre_residual_ev = 0.5  # Pre-average covariance limit in eV
-[output]  # Choose output paths
-file = averaged.hdf5  # Save the output model
-audit = average.json  # Write the symmetry audit
+[tasks]                           # Choose tasks for this run
+calculate = symmetrize            # Symmetrize a flat model
+
+[model]                           # Select a model and HDF5 group
+file = model.hdf5                 # Read the input Wannier model
+
+[structure]                       # Give atomic sites for symmetry operations
+poscar = ../data/spinor/POSCAR    # Read lattice and sites
+
+[symmetry]                        # Specify symmetry constraints
+representation = orbitals         # Construct the orbital representation
+projections = A:s,p; B:s,p        # Replace A and B and list shells in basis order
+spinor = true                     # Use a two-component spin representation
+spin_order = interleaved          # Pair spin components within each orbital
+time_reversal = true              # Include antiunitary operations if physical
+symprec = 1e-4                    # Tolerance for matching atomic sites
+max_pre_residual_ev = 0.5         # Pre-average covariance limit in eV
+
+[output]                          # Choose output paths
+file = averaged.hdf5              # Save the output model
+audit = average.json              # Write the symmetry audit

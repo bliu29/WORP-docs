@@ -1,15 +1,18 @@
-[tasks]  # Choose tasks for this run
-calculate = fit_w90  # Refit from W90 matrices
-[wannier90]  # Locate matching Wannier90 files
-seed = ../w90/GaAs_soc  # Shared file prefix without an extension
-geometry = bulk  # Use a bulk model
-spin_mode = spinor  # Require two-component spinors
-spn = auto  # Look for spin matrices at the same prefix
-[wannier]  # Set disentanglement and localization
-method = both  # Save both projected and localized groups
-num_wann = auto  # Infer dimension from projections or WIN
-subspace_optimizer = auto  # Choose the subspace optimizer automatically
-subspace_iterations = 600  # Maximum disentanglement steps
-localization_iterations = 800  # Maximum localization steps
-[output]  # Choose output paths
-file = refit_soc.hdf5  # Save the output model
+[tasks]                          # Choose tasks for this run
+calculate = fit_w90              # Refit from W90 matrices
+
+[wannier90]                      # Locate matching Wannier90 files
+seed = ../w90/seed_spinor        # Shared file prefix without an extension
+geometry = bulk                  # Use a bulk model
+spin_mode = spinor               # Require two-component spinors
+spn = auto                       # Look for spin matrices at the same prefix
+
+[wannier]                        # Set disentanglement and localization
+method = both                    # Save both projected and localized groups
+num_wann = auto                  # Infer dimension from projections or WIN
+subspace_optimizer = auto        # Choose the subspace optimizer automatically
+subspace_iterations = 600        # Maximum disentanglement steps
+localization_iterations = 800    # Maximum localization steps
+
+[output]                         # Choose output paths
+file = refit_soc.hdf5            # Save the output model

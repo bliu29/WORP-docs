@@ -1,13 +1,17 @@
-[tasks]  # Choose tasks for this run
-calculate = bands projections  # Band energies + Orbital weights and available spin projections
-[model]  # Select a model and HDF5 group
-file = refit_soc.hdf5  # Read the input Wannier model
-group = spinor/mlwf  # Select this channel and fit
-[sampling]  # Set k points and energy sampling
-mesh = 12 12 12  # Uniform k-point counts along the three axes
-shift = 0 0 0  # Use an unshifted grid including Gamma
-[compute]  # Allocate computing resources
-backend = cpu  # Use the CPU
-workers = 1  # One worker, required for CUDA
-[output]  # Choose output paths
-directory = bands_projections_cpu  # Store each task family's HDF5 here
+[tasks]                              # Choose tasks for this run
+calculate = bands projections        # Band energies + Orbital weights and available spin projections
+
+[model]                              # Select a model and HDF5 group
+file = refit_soc.hdf5                # Read the input Wannier model
+group = spinor/mlwf                  # Select this channel and fit
+
+[sampling]                           # Set k points and energy sampling
+mesh = 12 12 12                      # Uniform k-point counts along the three axes
+shift = 0 0 0                        # Use an unshifted grid including Gamma
+
+[compute]                            # Allocate computing resources
+backend = cpu                        # Use the CPU
+workers = 1                          # One worker, required for CUDA
+
+[output]                             # Choose output paths
+directory = bands_projections_cpu    # Store each task family's HDF5 here

@@ -1,7 +1,9 @@
-[tasks]  # Choose tasks for this run
-calculate = audit_w90  # Audit W90 inputs
-[wannier90]  # Locate matching Wannier90 files
-win = ../w90/GaAs.win  # Read parent windows and grid
-wout = ../w90/GaAs.wout  # Inspect the parent convergence log
-[output]  # Choose output paths
-file = w90_audit.json  # Write the validation or audit report
+[tasks]                    # Choose tasks for this run
+calculate = audit_w90      # Audit W90 inputs
+
+[wannier90]                # Locate matching Wannier90 files
+win = ../w90/seed.win      # Read parent windows and grid
+wout = ../w90/seed.wout    # Inspect the parent convergence log
+
+[output]                   # Choose output paths
+file = w90_audit.json      # Write the validation or audit report

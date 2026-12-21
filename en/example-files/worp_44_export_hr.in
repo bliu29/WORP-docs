@@ -1,0 +1,9 @@
+[tasks]                  # Choose tasks for this run
+calculate = export_hr    # Write HR and a minimal WIN
+
+[model]                  # Select a model and HDF5 group
+file = model.hdf5        # Read the input Wannier model
+group = spinor/mlwf      # Select this channel and fit
+
+[output]                 # Choose output paths
+seed = wannier_model     # Write HR and WIN with this prefix

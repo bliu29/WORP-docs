@@ -1,31 +1,38 @@
-[tasks]  # 选择本次计算任务
-calculate = fit_vasp  # 用 WAVECAR 和 PAW 自主拟合
-[vasp]  # 指定 VASP 波函数与结构
-directory = ../data/C_soc  # 读取同一次均匀网格计算的六个文件
-spin_mode = spinor  # 核对双分量自旋子波函数
-mesh = auto  # 从波函数识别完整 k 网格
-band_range_1based = auto  # 按输入保留可用能带
-[geometry]  # 定义周期性与薄层法向
-kind = bulk  # 采用三维周期性边界
-[trials]  # 选择初始投影轨道
-orbitals = Ga:s,p; As:s,p  # 为 Ga 和 As 各投影一个 s 和三个 p 轨道
-zona = 1  # 径向衰减系数，单位为逆玻尔半径
-[wannier]  # 设置解缠和局域化
-method = sawf  # 在解缠和局域化时施加对称约束
-num_wann = auto  # 由投影维数或 WIN 确定目标维数
-subspace_iterations = 600  # 解缠迭代次数上限
-localization_iterations = 800  # 局域化迭代次数上限
-conv_tol = 1e-7  # SAWF 迭代收敛阈值
-[symmetry]  # 指定模型的对称约束
-time_reversal = true  # 允许反幺正操作，须与磁序相容
-symprec = 1e-4  # 判定结构等价的容差
-block_gap = 0.001  # 划分近简并能带的能隙阈值，单位 eV
-unitarity_tol = 0.005  # 缝合矩阵幺正性误差上限
-group_average = false  # 保留拟合约束，跳过拟合后群平均
-[compute]  # 分配计算资源
-backend = cpu  # 在 CPU 上执行
-workers = 1  # 使用一个工作线程，CUDA 固定为 1
-memory_gib = 8  # 拟合内存预算，单位 GiB
-[output]  # 指定输出位置
-file = model.hdf5  # 保存输出模型
-audit = sawf.json  # 保存对称性审计记录
+[tasks]                          # 选择本次计算任务
+calculate = fit_vasp             # 用 WAVECAR 和 PAW 自主拟合
+
+[vasp]                           # 指定 VASP 波函数与结构
+directory = ../data/spinor       # 读取同一次均匀网格计算的六个文件
+spin_mode = spinor               # 核对双分量自旋子波函数
+mesh = auto                      # 从波函数识别完整 k 网格
+band_range_1based = auto         # 按输入保留可用能带
+
+[geometry]                       # 定义周期性与薄层法向
+kind = bulk                      # 采用三维周期性边界
+
+[trials]                         # 选择初始投影轨道
+orbitals = A:s,p; B:s,p          # 替换 A、B 并按目标能带选壳层
+zona = 1                         # 径向衰减系数，单位为逆玻尔半径
+
+[wannier]                        # 设置解缠和局域化
+method = sawf                    # 在解缠和局域化时施加对称约束
+num_wann = auto                  # 由投影维数或 WIN 确定目标维数
+subspace_iterations = 600        # 解缠迭代次数上限
+localization_iterations = 800    # 局域化迭代次数上限
+conv_tol = 1e-7                  # SAWF 迭代收敛阈值
+
+[symmetry]                       # 指定模型的对称约束
+time_reversal = true             # 允许反幺正操作，须与磁序相容
+symprec = 1e-4                   # 判定结构等价的容差
+block_gap = 0.001                # 划分近简并能带的能隙阈值，单位 eV
+unitarity_tol = 0.005            # 缝合矩阵幺正性误差上限
+group_average = false            # 保留拟合约束，跳过拟合后群平均
+
+[compute]                        # 分配计算资源
+backend = cpu                    # 在 CPU 上执行
+workers = 1                      # 使用一个工作线程，CUDA 固定为 1
+memory_gib = 8                   # 拟合内存预算，单位 GiB
+
+[output]                         # 指定输出位置
+file = model.hdf5                # 保存输出模型
+audit = sawf.json                # 保存对称性审计记录
